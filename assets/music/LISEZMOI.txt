@@ -1,0 +1,2 @@
+Dépose ici tes musiques au format MP3 : allee.mp3, taverne.mp3, place.mp3, ruelle.mp3, donjon.mp3
+Tant qu'un fichier manque, le jeu joue une musique de remplacement.

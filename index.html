@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2b2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Le Village des Mélodies</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Le monde du jeu est dessiné dans ce canvas -->
+  <canvas id="game"></canvas>
+
+  <!-- Nom de la zone (en haut à gauche) -->
+  <div id="zone-label" class="hud-label"></div>
+
+  <!-- Les 3 pictos de l'interface (en haut à droite) -->
+  <div id="hud-buttons">
+    <button class="hud-btn" id="btn-missions" title="Missions (M)" aria-label="Missions">📜<span class="badge hidden" id="missions-badge">!</span></button>
+    <button class="hud-btn" id="btn-map" title="Carte (C)" aria-label="Carte">🗺️</button>
+    <button class="hud-btn" id="btn-settings" title="Paramètres (P)" aria-label="Paramètres">⚙️</button>
+  </div>
+
+  <!-- Joystick tactile (affiché seulement sur écran tactile) -->
+  <div id="joystick" class="hidden">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <!-- Bannière qui affiche le nom de la zone en grand quand on y entre -->
+  <div id="zone-banner"></div>
+
+  <!-- Petits messages temporaires -->
+  <div id="toasts"></div>
+
+  <!-- Boîte de dialogue avec les personnages -->
+  <div id="dialog" class="hidden">
+    <div id="dialog-portrait"><img alt=""></div>
+    <div id="dialog-body">
+      <div id="dialog-name"></div>
+      <div id="dialog-text"></div>
+      <div id="dialog-next">Toucher pour continuer ▸</div>
+    </div>
+  </div>
+
+  <!-- Fenêtre générique (missions, carte, paramètres) -->
+  <div id="panel-backdrop" class="hidden">
+    <div id="panel" role="dialog">
+      <button id="panel-close" aria-label="Fermer">✕</button>
+      <h2 id="panel-title"></h2>
+      <div id="panel-content"></div>
+    </div>
+  </div>
+
+  <!-- Écran titre : il faut toucher l'écran pour que le son puisse démarrer (obligatoire sur smartphone) -->
+  <div id="title-screen">
+    <div class="title-box">
+      <h1>Le Village des Mélodies</h1>
+      <p class="subtitle">Une balade musicale au cœur d'un village médiéval</p>
+      <button id="btn-play">▶ Jouer</button>
+      <p class="hint" id="title-hint">Chargement…</p>
+    </div>
+  </div>
+
+  <!-- Fondu noir pendant les changements de zone -->
+  <div id="fade"></div>
+
+  <!-- Les scripts, dans l'ordre (pas besoin d'outil de compilation) -->
+  <script src="src/engine/geometry.js"></script>
+  <script src="src/engine/pathfinding.js"></script>
+  <script src="src/engine/input.js"></script>
+  <script src="data/quests.js"></script>
+  <script src="data/maps/allee.js"></script>
+  <script src="data/maps/taverne.js"></script>
+  <script src="data/maps/place.js"></script>
+  <script src="data/maps/ruelle.js"></script>
+  <script src="data/maps/donjon.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/quests.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/scenes/world.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

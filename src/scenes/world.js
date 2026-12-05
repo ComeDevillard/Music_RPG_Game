@@ -1,0 +1,324 @@
+// ============================================================
+//  LE MONDE : affiche la zone, le héros, les PNJ,
+//  gère la caméra, les collisions et les changements de zone.
+// ============================================================
+window.G = window.G || {};
+
+G.world = {
+  map: null,       // données de la zone (data/maps/xxx.js)
+  mapId: null,
+  bg: null,        // image de fond
+  player: null,
+  npcs: [],
+  cam: { x: 0, y: 0, scale: 1 },
+  transitioning: false,
+  insideExit: null, // sortie dans laquelle se trouve le héros
+  hoverNpc: null,
+  clickMark: null,  // petit cercle là où on a cliqué
+  debugPoint: null,
+
+  init(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    G.input.onTap = (sx, sy) => this.onTap(sx, sy);
+    G.input.onHover = (sx, sy) => this.onHover(sx, sy);
+  },
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = dpr;
+    this.canvas.width = Math.round(window.innerWidth * dpr);
+    this.canvas.height = Math.round(window.innerHeight * dpr);
+    this.ctx.imageSmoothingQuality = 'high';
+  },
+
+  // ----- Est-ce qu'on peut marcher à cet endroit ? -----
+  isWalkableStatic(x, y) {
+    const m = this.map;
+    if (x < 0 || y < 0 || x > m.largeur || y > m.hauteur) return false;
+    if (m.bloque.some((p) => G.geo.pointInPoly(x, y, p))) return false;
+    if (m.marchable.some((p) => G.geo.pointInPoly(x, y, p))) return true;
+    return m.sorties.some((s) => G.geo.inRect(x, y, s));
+  },
+
+  canWalk(x, y) {
+    if (!this.isWalkableStatic(x, y)) return false;
+    // On ne traverse pas les PNJ
+    const r = this.map.taillePersonnages * 0.28;
+    for (const n of this.npcs) {
+      const dx = x - n.x, dy = (y - n.y) * 2;
+      if (dx * dx + dy * dy < r * r) {
+        // ... sauf si on est déjà collé à lui (pour pouvoir s'éloigner)
+        const pdx = this.player.x - n.x, pdy = (this.player.y - n.y) * 2;
+        if (pdx * pdx + pdy * pdy >= dx * dx + dy * dy) return false;
+      }
+    }
+    return true;
+  },
+
+  // ----- Chargement d'une zone -----
+  load(mapId, x, y) {
+    const map = G.MAPS[mapId];
+    this.map = map;
+    this.mapId = mapId;
+    this.bg = G.backgrounds[mapId];
+    const size = map.taillePersonnages;
+    if (!this.player) this.player = new G.Player(x, y, size);
+    this.player.x = x;
+    this.player.y = y;
+    this.player.height = size;
+    this.player.path = null;
+    this.player.target = null;
+    this.grid = new G.PathGrid(map.largeur, map.hauteur, 12, (px, py) => this.isWalkableStatic(px, py));
+    this.refreshNpcs();
+    // Si on apparaît dans une sortie, on ne la déclenche pas tout de suite
+    this.insideExit = map.sorties.find((s) => G.geo.inRect(x, y, s)) || null;
+
+    G.state.map = mapId;
+    G.state.x = x;
+    G.state.y = y;
+    G.ui.setZoneName(map.nom);
+    G.quests.visit(mapId);
+    G.audio.playZone(map);
+    G.quests.save();
+    this.updateCamera(true);
+  },
+
+  // Recrée les PNJ visibles (certains apparaissent selon les missions)
+  refreshNpcs() {
+    const size = this.map.taillePersonnages;
+    this.npcs = this.map.pnj
+      .filter((p) => G.quests.check(p.visibleSi))
+      .map((p) => {
+        const c = new G.Character({ ...p, height: size });
+        c.data = p;
+        return c;
+      });
+  },
+
+  // ----- Changement de zone avec fondu -----
+  goTo(exit) {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    const fade = document.getElementById('fade');
+    fade.classList.add('on');
+    setTimeout(() => {
+      this.load(exit.vers, exit.arrivee[0], exit.arrivee[1]);
+      fade.classList.remove('on');
+      setTimeout(() => (this.transitioning = false), 250);
+    }, 320);
+  },
+
+  checkExits() {
+    const p = this.player;
+    const exit = this.map.sorties.find((s) => G.geo.inRect(p.x, p.y, s)) || null;
+    if (exit && exit !== this.insideExit) {
+      if (exit.vers) this.goTo(exit);
+      else if (exit.ferme) G.ui.toast('🔒 ' + exit.ferme);
+    }
+    this.insideExit = exit;
+  },
+
+  // ----- Écran <-> décor -----
+  toWorld(sx, sy) {
+    return { x: sx / this.cam.scale + this.cam.x, y: sy / this.cam.scale + this.cam.y };
+  },
+
+  npcAt(wx, wy) {
+    // le PNJ le plus "devant" en premier
+    const sorted = [...this.npcs].sort((a, b) => b.y - a.y);
+    return sorted.find((n) => {
+      const b = n.bounds();
+      return wx >= b.x + b.w * 0.12 && wx <= b.x + b.w * 0.88 && wy >= b.y && wy <= b.y + b.h;
+    }) || null;
+  },
+
+  onHover(sx, sy) {
+    if (!this.map) return;
+    const w = this.toWorld(sx, sy);
+    this.hoverNpc = this.npcAt(w.x, w.y);
+    this.canvas.style.cursor = this.hoverNpc ? 'pointer' : 'default';
+  },
+
+  onTap(sx, sy) {
+    if (!this.map || G.ui.busy || this.transitioning) return;
+    const w = this.toWorld(sx, sy);
+    if (G.settings.showZones) {
+      this.debugPoint = { x: Math.round(w.x), y: Math.round(w.y) };
+      console.log('Coordonnées :', `[${this.debugPoint.x}, ${this.debugPoint.y}]`);
+    }
+    const npc = this.npcAt(w.x, w.y);
+    const p = this.player;
+    if (npc) {
+      // On marche vers le PNJ puis on lui parle
+      p.target = npc;
+      if (G.geo.dist(p.x, p.y, npc.x, npc.y) < this.talkRange()) { this.talkTo(npc); return; }
+      const side = p.x < npc.x ? -1 : 1;
+      p.path = this.grid.find(p.x, p.y, npc.x + side * npc.width * 0.6, npc.y + 10);
+      return;
+    }
+    p.target = null;
+    p.path = this.grid.find(p.x, p.y, w.x, w.y);
+    if (p.path) this.clickMark = { x: p.path[p.path.length - 1][0], y: p.path[p.path.length - 1][1], t: 0 };
+  },
+
+  talkRange() { return this.map.taillePersonnages * 1.1; },
+
+  talkTo(npc) {
+    const p = this.player;
+    p.path = null;
+    p.target = null;
+    p.flip = npc.x < p.x;
+    G.ui.openDialog(npc);
+  },
+
+  // ----- Boucle de jeu -----
+  update(dt) {
+    if (!this.map) return;
+    const p = this.player;
+    const dir = G.ui.busy || this.transitioning ? { x: 0, y: 0 } : G.input.direction();
+    if (!G.ui.busy) p.update(dt, dir, (x, y) => this.canWalk(x, y));
+    else { p.moving = false; p.t += dt; }
+    for (const n of this.npcs) n.update(dt);
+
+    // Arrivé près du PNJ visé ?
+    if (p.target && !G.ui.busy) {
+      const d = G.geo.dist(p.x, p.y, p.target.x, p.target.y);
+      if (d < this.talkRange()) this.talkTo(p.target);
+      // fin du chemin : si le PNJ est sur une estrade (inaccessible), on lui parle quand même de près
+      else if (!p.path) { if (d < this.talkRange() * 2.2) this.talkTo(p.target); else p.target = null; }
+    }
+    if (this.clickMark) { this.clickMark.t += dt; if (this.clickMark.t > 0.6 || !p.path) this.clickMark = null; }
+
+    if (!this.transitioning) this.checkExits();
+    G.state.x = p.x;
+    G.state.y = p.y;
+    this.updateCamera(false, dt);
+  },
+
+  updateCamera(snap, dt) {
+    const W = window.innerWidth, H = window.innerHeight;
+    // Le décor remplit tout l'écran ("cover")
+    const scale = Math.max(W / this.map.largeur, H / this.map.hauteur);
+    const vw = W / scale, vh = H / scale;
+    const tx = G.geo.clamp(this.player.x - vw / 2, 0, this.map.largeur - vw);
+    const ty = G.geo.clamp(this.player.y - this.player.height / 2 - vh / 2, 0, this.map.hauteur - vh);
+    this.cam.scale = scale;
+    if (snap) { this.cam.x = tx; this.cam.y = ty; return; }
+    const k = 1 - Math.exp(-dt * 6);
+    this.cam.x += (tx - this.cam.x) * k;
+    this.cam.y += (ty - this.cam.y) * k;
+  },
+
+  draw() {
+    const ctx = this.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (!this.map) return;
+    const s = this.cam.scale * this.dpr;
+    ctx.setTransform(s, 0, 0, s, -this.cam.x * s, -this.cam.y * s);
+
+    if (this.bg) ctx.drawImage(this.bg, 0, 0, this.map.largeur, this.map.hauteur);
+    if (G.settings.showZones) this.drawZones(ctx);
+
+    // Marque de clic
+    if (this.clickMark) {
+      const m = this.clickMark, r = 10 + m.t * 25;
+      ctx.strokeStyle = `rgba(255,240,180,${1 - m.t / 0.6})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y, r, r / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Personnages triés du fond vers l'avant (les plus bas devant)
+    const all = [...this.npcs, this.player].sort((a, b) => a.y - b.y);
+    for (const c of all) c.draw(ctx);
+
+    // "!" au-dessus des PNJ qui ont une mission / une info importante
+    for (const n of this.npcs) {
+      if (G.quests.hasNews(n.data)) this.drawMarker(ctx, n);
+    }
+    if (this.hoverNpc) this.drawName(ctx, this.hoverNpc);
+  },
+
+  drawMarker(ctx, n) {
+    const y = n.y - n.height - 22 + Math.sin(n.t * 4) * 5;
+    ctx.save();
+    ctx.fillStyle = '#e2b04a';
+    ctx.strokeStyle = '#7d2235';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(n.x, y, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#7d2235';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', n.x, y + 1);
+    ctx.restore();
+  },
+
+  drawName(ctx, n) {
+    const text = n.data.nom;
+    ctx.save();
+    ctx.font = 'bold 18px sans-serif';
+    const w = ctx.measureText(text).width + 18;
+    const y = n.y - n.height - 8;
+    ctx.fillStyle = 'rgba(20,60,58,0.9)';
+    ctx.strokeStyle = '#e2b04a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(n.x - w / 2, y - 26, w, 26, 8) : ctx.rect(n.x - w / 2, y - 26, w, 26);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f6ead0';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, n.x, y - 7);
+    ctx.restore();
+  },
+
+  // Mode créateur : dessine les zones par-dessus le décor
+  drawZones(ctx) {
+    const m = this.map;
+    const poly = (pts, fill, stroke) => {
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = stroke;
+      pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); });
+    };
+    ctx.save();
+    m.marchable.forEach((p) => poly(p, 'rgba(60,220,90,0.18)', '#2ecc71'));
+    m.bloque.forEach((p) => poly(p, 'rgba(230,50,50,0.3)', '#e74c3c'));
+    ctx.font = 'bold 16px sans-serif';
+    for (const s of m.sorties) {
+      ctx.fillStyle = s.vers ? 'rgba(60,140,255,0.35)' : 'rgba(255,160,40,0.35)';
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = s.vers ? '#3c8cff' : '#ff9f28';
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+      ctx.fillStyle = '#fff';
+      ctx.fillText((s.vers ? '→ ' : '🔒 ') + (s.nom || s.vers), s.x + 4, s.y + 18);
+    }
+    if (this.debugPoint) {
+      const d = this.debugPoint;
+      ctx.fillStyle = '#ff0';
+      ctx.beginPath(); ctx.arc(d.x, d.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 20px monospace';
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 4;
+      ctx.strokeText(`[${d.x}, ${d.y}]`, d.x + 8, d.y - 8);
+      ctx.fillText(`[${d.x}, ${d.y}]`, d.x + 8, d.y - 8);
+    }
+    ctx.restore();
+  },
+};
