@@ -10,7 +10,7 @@ G.MAPS.place = {
   hauteur: 941,
   taillePersonnages: 100,
   musique: {
-    fichier: 'assets/music/place.mp3',
+    fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
     style: 'place',
   },
   depart: [830, 640],

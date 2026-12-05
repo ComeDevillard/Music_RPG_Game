@@ -9,7 +9,9 @@
 //  - marchable : polygones où le personnage peut marcher
 //  - bloque    : polygones interdits à l'intérieur (fontaine, puits…)
 //  - sorties   : rectangles qui emmènent vers une autre zone
-//                (vers + arrivee) ou qui affichent un message (ferme)
+//                (vers + arrivee) ou qui affichent un message (ferme).
+//                porte: true affiche une flèche au-dessus de la porte
+//                (fleche: [x, y] = position de la pointe, facultatif)
 //  - pnj       : les personnages non joueurs
 // ============================================================
 G.MAPS = G.MAPS || {};
@@ -21,8 +23,7 @@ G.MAPS.allee = {
   hauteur: 941,
   taillePersonnages: 105,
   musique: {
-    fichier: 'assets/music/allee.mp3',
-    youtube: 'https://www.youtube.com/watch?v=Ky6fyD9REsc',
+    fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
     style: 'allee', // musique de remplacement tant que le fichier MP3 n'existe pas
   },
   depart: [700, 470],
@@ -41,7 +42,7 @@ G.MAPS.allee = {
   bloque: [],
 
   sorties: [
-    { x: 405, y: 395, w: 80, h: 50, vers: 'taverne', arrivee: [250, 650], nom: 'Taverne' },
+    { x: 405, y: 395, w: 80, h: 50, vers: 'taverne', arrivee: [250, 650], nom: 'Taverne', porte: true, fleche: [445, 318] },
     { x: 1590, y: 0, w: 82, h: 190, vers: 'place', arrivee: [1470, 850], nom: 'Place de la fontaine' },
     { x: 380, y: 560, w: 90, h: 70, ferme: 'Les portes de la ville sont fermées pour le moment.', nom: 'Porte de la ville' },
   ],

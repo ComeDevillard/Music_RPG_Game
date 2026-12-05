@@ -25,21 +25,20 @@ Marcher sur un bord de l'écran, sur un chemin, emmène dans la zone suivante. L
 2. Dans **Source**, choisis **Deploy from a branch**, branche **main**, dossier **/ (root)**, puis **Save**.
 3. Après une minute, le lien apparaît en haut de la page (du type `https://comedevillard.github.io/Music_RPG_Game/`).
 
-## Ajouter tes musiques
+## Musiques
 
-Mets tes fichiers MP3 dans `assets/music/` avec ces noms :
+| Zones | Musique | Fichier |
+| --- | --- | --- |
+| Extérieur (allée, place, ruelle, donjon) | La Rotta | `assets/music/la-rotta.mp3` |
+| Taverne | Trotto | `assets/music/trotto.mp3` |
 
-| Zone | Fichier |
-| --- | --- |
-| Grande allée | `assets/music/allee.mp3` |
-| Taverne | `assets/music/taverne.mp3` |
-| Place de la fontaine | `assets/music/place.mp3` |
-| Ruelle des artisans | `assets/music/ruelle.mp3` |
-| Allée du donjon | `assets/music/donjon.mp3` |
+Pour changer la musique d'une zone, dépose un MP3 dans `assets/music/` et indique son nom dans la ligne `fichier:` du fichier de la zone (`data/maps/...js`).
+Les zones qui partagent le même fichier gardent la musique sans coupure quand on passe de l'une à l'autre.
+Si un fichier manque, le jeu joue une petite musique de remplacement fabriquée par le navigateur.
 
-Tant qu'un fichier manque, le jeu joue une petite **musique de remplacement** fabriquée par le navigateur, différente pour chaque zone.
-Les liens YouTube choisis pour l'allée et la taverne sont notés dans `data/maps/allee.js` et `data/maps/taverne.js`.
-Le jeu ne peut pas lire YouTube directement. Il faut un fichier audio que tu as le droit d'utiliser : une musique libre de droits, ou une musique dont l'auteur autorise l'usage.
+## Flèches au-dessus des portes
+
+Une sortie avec `porte: true` affiche une flèche dorée au-dessus de la porte (voir la taverne dans `data/maps/allee.js`).
 
 ## Organisation des fichiers
 

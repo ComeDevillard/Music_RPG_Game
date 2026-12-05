@@ -11,8 +11,7 @@ G.MAPS.taverne = {
   hauteur: 941,
   taillePersonnages: 150,
   musique: {
-    fichier: 'assets/music/taverne.mp3',
-    youtube: 'https://www.youtube.com/watch?v=vaN0Hy7YhG8',
+    fichier: 'assets/music/trotto.mp3', // « Trotto »
     style: 'taverne',
   },
   depart: [300, 660],

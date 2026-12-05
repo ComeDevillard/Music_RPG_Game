@@ -10,7 +10,7 @@ G.MAPS.donjon = {
   hauteur: 941,
   taillePersonnages: 115,
   musique: {
-    fichier: 'assets/music/donjon.mp3',
+    fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
     style: 'donjon',
   },
   depart: [700, 600],

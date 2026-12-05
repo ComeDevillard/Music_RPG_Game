@@ -234,6 +234,9 @@ G.world = {
       ctx.stroke();
     }
 
+    // Flèches au-dessus des portes où l'on peut entrer
+    for (const s of this.map.sorties) if (s.porte && s.vers) this.drawDoorArrow(ctx, s);
+
     // Personnages triés du fond vers l'avant (les plus bas devant)
     const all = [...this.npcs, this.player].sort((a, b) => a.y - b.y);
     for (const c of all) c.draw(ctx);
@@ -243,6 +246,32 @@ G.world = {
       if (G.quests.hasNews(n.data)) this.drawMarker(ctx, n);
     }
     if (this.hoverNpc) this.drawName(ctx, this.hoverNpc);
+  },
+
+  drawDoorArrow(ctx, s) {
+    const [x, tip] = s.fleche || [s.x + s.w / 2, s.y - 10];
+    const y = tip - Math.abs(Math.sin(performance.now() / 300)) * 12;
+    ctx.save();
+    ctx.beginPath();
+    const k = 1.7; // taille de la flèche
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 18 * k, y - 20 * k);
+    ctx.lineTo(x - 7 * k, y - 20 * k);
+    ctx.lineTo(x - 7 * k, y - 40 * k);
+    ctx.lineTo(x + 7 * k, y - 40 * k);
+    ctx.lineTo(x + 7 * k, y - 20 * k);
+    ctx.lineTo(x + 18 * k, y - 20 * k);
+    ctx.closePath();
+    ctx.fillStyle = '#f3c75a';
+    ctx.strokeStyle = '#7d2235';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(0,0,0,0.4)';
+    ctx.shadowBlur = 6;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.stroke();
+    ctx.restore();
   },
 
   drawMarker(ctx, n) {
