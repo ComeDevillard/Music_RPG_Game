@@ -1,18 +1,19 @@
 // ============================================================
-//  ZONE : Grande allée (zone de départ)
+//  ZONE : Grande allée (zone de départ, derrière la porte de la ville)
 //
 //  Toutes les positions sont en pixels sur l'image de fond
-//  (1672 x 941). Astuce : active "Afficher les zones" dans les
+//  (1672 x 941). Astuce : active "Mode créateur" dans les
 //  paramètres, puis clique dans le décor pour voir les
 //  coordonnées du point cliqué.
 //
 //  - marchable : polygones où le personnage peut marcher
-//  - bloque    : polygones interdits à l'intérieur (fontaine, puits…)
+//  - bloque    : polygones interdits à l'intérieur (puits, tables…)
 //  - sorties   : rectangles qui emmènent vers une autre zone
 //                (vers + arrivee) ou qui affichent un message (ferme).
 //                porte: true affiche une flèche au-dessus de la porte
 //                (fleche: [x, y] = position de la pointe, facultatif)
 //  - pnj       : les personnages non joueurs
+//  - taillePersonnages : hauteur des personnages en pixels du décor
 // ============================================================
 G.MAPS = G.MAPS || {};
 
@@ -21,44 +22,41 @@ G.MAPS.allee = {
   fond: 'assets/backgrounds/allee.jpg',
   largeur: 1672,
   hauteur: 941,
-  taillePersonnages: 105,
+  taillePersonnages: 135,
   musique: {
     fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
-    style: 'allee', // musique de remplacement tant que le fichier MP3 n'existe pas
+    style: 'allee', // musique de remplacement si le fichier manque
   },
-  depart: [700, 470],
+  depart: [830, 600],
 
   marchable: [
     [
-      [20, 470], [290, 495], [380, 462], [420, 440], [500, 436], [560, 390], [700, 342],
-      [820, 302], [880, 278], [980, 242], [1100, 198], [1200, 162], [1320, 126],
-      [1440, 84], [1540, 44], [1672, 14],
-      [1672, 600], [1560, 650], [1490, 700], [1500, 770], [1620, 830], [1672, 840],
-      [1672, 941], [1180, 941], [1020, 880], [1000, 770], [920, 730], [850, 760],
-      [830, 800], [560, 740], [480, 680], [470, 640], [400, 610], [330, 600],
-      [220, 560], [60, 505],
+      [500, 0], [1150, 0], [1185, 120], [1170, 300], [1150, 420], [1260, 470], [1420, 470],
+      [1480, 525], [1600, 525], [1640, 560], [1500, 600], [1450, 625], [1340, 700],
+      [1115, 700], [1110, 770], [575, 770], [570, 700], [320, 695], [230, 640],
+      [270, 600], [260, 470], [300, 395], [400, 390], [460, 300], [430, 160], [450, 0],
     ],
   ],
   bloque: [],
 
   sorties: [
-    { x: 405, y: 395, w: 80, h: 50, vers: 'taverne', arrivee: [250, 650], nom: 'Taverne', porte: true, fleche: [445, 318] },
-    { x: 1590, y: 0, w: 82, h: 190, vers: 'place', arrivee: [1470, 850], nom: 'Place de la fontaine' },
-    { x: 380, y: 560, w: 90, h: 70, ferme: 'Les portes de la ville sont fermées pour le moment.', nom: 'Porte de la ville' },
+    { x: 1505, y: 455, w: 90, h: 70, vers: 'taverne', arrivee: [270, 540], nom: 'Taverne', porte: true, fleche: [1550, 305] },
+    { x: 500, y: 0, w: 650, h: 40, vers: 'place', arrivee: [842, 870], nom: 'Place du puits' },
+    { x: 620, y: 730, w: 440, h: 40, ferme: 'Les portes de la ville sont fermées pour le moment.', nom: 'Porte de la ville' },
   ],
 
   pnj: [
     {
-      id: 'bertrand', nom: 'Bertrand', role: 'Garde de la porte', sprite: 'garde',
-      x: 560, y: 640,
+      id: 'bertrand', nom: 'Bertrand', role: 'Garde de la porte', sprite: 'chevalier_lion',
+      x: 1000, y: 700,
       dialogues: [
         {
           si: ['!objectif:bienvenue.parler_bertrand'],
           texte: [
             'Halte-là, voyageur ! Oh… tu as une bonne tête, toi.',
             "Bienvenue au Village des Mélodies ! Ici, chaque rue a sa propre musique.",
-            "La taverne est juste là, derrière moi. Et si tu suis la grande allée, tu arriveras à la place de la fontaine.",
-            "Ouvre ta carte avec le picto 🗺️ si tu te perds. Bonne promenade !",
+            "La taverne est juste là, sur la droite. Et si tu remontes l'allée, tu arriveras à la place du puits.",
+            "Ouvre ta carte si tu te perds. Bonne promenade !",
           ],
           effets: ['objectif:bienvenue.parler_bertrand'],
         },
@@ -71,15 +69,22 @@ G.MAPS.allee = {
       ],
     },
     {
-      id: 'gaspard', nom: 'Gaspard', role: 'Marchand de tissus', sprite: 'marchand',
-      x: 840, y: 330, flip: true,
+      id: 'gaspard', nom: 'Gaspard', role: 'Marchand de tissus', sprite: 'marchand_tissus',
+      x: 520, y: 430,
       dialogues: [
         {
           texte: [
-            "Du velours, de la soie, des broderies de harpes dorées… Le plus beau tissu du royaume !",
+            "Du drap de laine, du lin, des velours… Le plus beau tissu du royaume !",
             "Hélas, je n'ai encore rien à te vendre. Repasse plus tard, mon étal sera bientôt prêt.",
           ],
         },
+      ],
+    },
+    {
+      id: 'jeanne', nom: 'Jeanne', role: 'Habitante', sprite: 'habitante_panier',
+      x: 340, y: 560,
+      dialogues: [
+        { texte: ["Je viens d'acheter du pain chez le boulanger. Il paraît que les musiciens de la taverne préparent un grand concert !"] },
       ],
     },
   ],

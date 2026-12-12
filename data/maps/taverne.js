@@ -9,44 +9,50 @@ G.MAPS.taverne = {
   fond: 'assets/backgrounds/taverne.jpg',
   largeur: 1672,
   hauteur: 941,
-  taillePersonnages: 150,
+  taillePersonnages: 165,
   musique: {
     fichier: 'assets/music/trotto.mp3', // « Trotto »
     style: 'taverne',
   },
-  depart: [300, 660],
+  depart: [300, 560],
 
   marchable: [
     [
-      [60, 600], [210, 565], [470, 455], [740, 375], [780, 340], [970, 290],
-      [1060, 325], [1060, 385], [1120, 430], [1290, 525], [1500, 540], [1672, 612],
-      [1672, 650], [1120, 941], [560, 941], [40, 645],
+      [100, 420], [380, 410], [390, 345], [880, 340], [1440, 350], [1505, 330], [1550, 620],
+      [1530, 720], [1640, 885], [150, 885], [150, 640], [100, 620],
     ],
   ],
-  bloque: [],
+  bloque: [
+    // les tables et leurs bancs
+    [[1190, 385], [1500, 385], [1500, 500], [1190, 500]],
+    [[1200, 545], [1530, 545], [1530, 690], [1200, 690]],
+    [[230, 715], [530, 715], [530, 860], [230, 860]],
+    [[690, 705], [910, 705], [910, 860], [690, 860]],
+    [[1100, 715], [1420, 715], [1420, 860], [1100, 860]],
+  ],
 
   sorties: [
-    { x: 40, y: 515, w: 140, h: 80, vers: 'allee', arrivee: [455, 490], nom: 'Sortie' },
+    { x: 40, y: 455, w: 160, h: 140, vers: 'allee', arrivee: [1545, 560], nom: 'Sortie' },
   ],
 
   pnj: [
     {
-      id: 'jehan', nom: 'Jehan', role: 'Flûtiste', sprite: 'flutiste',
-      x: 1140, y: 380, musicien: true,
+      id: 'jehan', nom: 'Jehan', role: 'Joueur de chalemie', sprite: 'chalemie',
+      x: 480, y: 255, musicien: true,
       dialogues: [
-        { texte: ["Tu entends ce morceau ? C'est moi qui l'ai composé !", 'Enfin… avec un peu d’aide.'] },
+        { texte: ["Tu entends ce morceau ? C'est un trotto, une danse venue d'Italie !", 'Ma chalemie est l’ancêtre du hautbois.'] },
       ],
     },
     {
       id: 'mathis', nom: 'Mathis', role: 'Tambour', sprite: 'tambour',
-      x: 1250, y: 345, musicien: true,
+      x: 600, y: 245, musicien: true,
       dialogues: [
         { texte: ['Boum, boum, ba-da-boum ! Le rythme, c’est le cœur de la fête !'] },
       ],
     },
     {
-      id: 'lise', nom: 'Lise', role: 'Joueuse de tambourin', sprite: 'tambourin',
-      x: 1380, y: 400, flip: true, musicien: true,
+      id: 'lucas', nom: 'Lucas', role: 'Joueur de tambourin', sprite: 'tambourin',
+      x: 725, y: 255, musicien: true,
       dialogues: [
         {
           si: ['!active:troupe', '!finie:troupe'],
@@ -59,7 +65,7 @@ G.MAPS.taverne = {
         },
         {
           si: ['active:troupe', '!objectif:troupe.trouver_fergus'],
-          texte: ["Toujours pas de Fergus ? Il adore les pommes de Marthe… Elle habite dans la ruelle des artisans, en passant par la place."],
+          texte: ["Toujours pas de Fergus ? Il adore les pommes de Marthe… Elle vend ses fruits dans la ruelle des artisans, à l'ouest de la place du puits."],
         },
         {
           si: ['objectif:troupe.trouver_fergus', '!objectif:troupe.prevenir_lise'],
@@ -74,10 +80,17 @@ G.MAPS.taverne = {
     },
     {
       id: 'fergus_scene', nom: 'Fergus', role: 'Joueur de cornemuse', sprite: 'cornemuse',
-      x: 1310, y: 460, musicien: true,
+      x: 840, y: 250, musicien: true,
       visibleSi: ['flag:fergus_sur_scene'],
       dialogues: [
         { texte: ['Merci de m’avoir rappelé l’heure ! Les pommes de Marthe sont vraiment trop bonnes…'] },
+      ],
+    },
+    {
+      id: 'aubergiste', nom: 'Maître Gautier', role: 'Aubergiste', sprite: 'aubergiste',
+      x: 1000, y: 370,
+      dialogues: [
+        { texte: ['Bienvenue au Luth Joyeux ! Installe-toi, le concert va bientôt commencer.', 'Ici, on paie en pièces… ou en chansons !'] },
       ],
     },
   ],

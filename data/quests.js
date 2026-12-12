@@ -13,21 +13,22 @@ G.QUESTS = {
     titre: 'Bienvenue au village',
     description: "Tu viens d'arriver au Village des Mélodies. Fais connaissance avec les lieux !",
     objectifs: [
-      { id: 'parler_bertrand', texte: 'Parler au garde Bertrand, près des remparts' },
+      { id: 'parler_bertrand', texte: 'Parler au garde Bertrand, près de la porte de la ville' },
       { id: 'visite_taverne', texte: 'Entrer dans la taverne', visite: 'taverne' },
-      { id: 'visite_place', texte: 'Découvrir la place de la fontaine', visite: 'place' },
+      { id: 'visite_place', texte: 'Découvrir la place du puits', visite: 'place' },
       { id: 'visite_ruelle', texte: 'Se promener dans la ruelle des artisans', visite: 'ruelle' },
-      { id: 'visite_donjon', texte: "Approcher de l'allée du donjon", visite: 'donjon' },
+      { id: 'visite_lices', texte: "Observer l'entraînement dans les lices", visite: 'lices' },
+      { id: 'visite_donjon', texte: 'Arriver jusqu’au pont-levis du château', visite: 'donjon' },
     ],
     fin: 'Tu connais maintenant tout le village !',
   },
 
   troupe: {
     titre: 'La troupe incomplète',
-    description: "Lise, la joueuse de tambourin de la taverne, cherche Fergus, le joueur de cornemuse. Sans lui, impossible de jouer le grand air du soir !",
+    description: "Lucas, le joueur de tambourin de la taverne, cherche Fergus, le joueur de cornemuse. Sans lui, impossible de jouer le grand air du soir !",
     objectifs: [
       { id: 'trouver_fergus', texte: 'Trouver Fergus le joueur de cornemuse' },
-      { id: 'prevenir_lise', texte: 'Prévenir Lise à la taverne' },
+      { id: 'prevenir_lise', texte: 'Prévenir Lucas à la taverne' },
     ],
     fin: 'La troupe joue à nouveau au complet !',
   },

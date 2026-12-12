@@ -17,7 +17,11 @@ Chaque zone a sa propre musique.
 | Passer le dialogue | Clic, Espace ou Entrée | Toucher la bulle |
 | Missions / Carte / Paramètres | Pictos en haut à droite (ou M / C / P) | Pictos en haut à droite |
 
-Marcher sur un bord de l'écran, sur un chemin, emmène dans la zone suivante. La porte de la taverne fait entrer dedans.
+Marcher sur un bord de l'écran, sur un chemin, emmène dans la zone suivante. La porte de la taverne (flèche dorée) fait entrer dedans.
+
+### Les zones
+
+Grande allée (départ) → Taverne · Place du puits → Ruelle des artisans · Les lices → Pont-levis du château.
 
 ## Mettre le jeu en ligne avec GitHub Pages (gratuit)
 
@@ -29,7 +33,7 @@ Marcher sur un bord de l'écran, sur un chemin, emmène dans la zone suivante. L
 
 | Zones | Musique | Fichier |
 | --- | --- | --- |
-| Extérieur (allée, place, ruelle, donjon) | La Rotta | `assets/music/la-rotta.mp3` |
+| Extérieur (allée, place, ruelle, lices, pont-levis) | La Rotta | `assets/music/la-rotta.mp3` |
 | Taverne | Trotto | `assets/music/trotto.mp3` |
 
 Pour changer la musique d'une zone, dépose un MP3 dans `assets/music/` et indique son nom dans la ligne `fichier:` du fichier de la zone (`data/maps/...js`).
@@ -55,9 +59,17 @@ src/ui.js             dialogues, fenêtres missions / carte / paramètres
 data/maps/*.js        un fichier par zone : décor, zones bloquantes, sorties, personnages
 data/quests.js        la liste des missions
 assets/backgrounds/   les décors
-assets/sprites/       les personnages découpés
+assets/sprites/       les personnages découpés (heros.png = planche animée 3 x 5)
 assets/music/         tes musiques
 ```
+
+## Le héros animé
+
+`assets/sprites/heros.png` contient 5 lignes (face, profil gauche, 3/4 bas-gauche, 3/4 haut-gauche, dos) et 3 colonnes (immobile, pied droit devant, pied gauche devant). Pour aller vers la droite, le jeu retourne l'image.
+
+## Crédits
+
+Voir [CREDITS.md](CREDITS.md). Les crédits sont aussi affichés dans le jeu (Paramètres → Crédits).
 
 ## Modifier une zone
 

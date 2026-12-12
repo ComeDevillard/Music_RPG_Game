@@ -1,53 +1,73 @@
 // ============================================================
-//  ZONE : Place de la fontaine (centre du village)
+//  ZONE : Place du puits (centre du village)
 // ============================================================
 G.MAPS = G.MAPS || {};
 
 G.MAPS.place = {
-  nom: 'Place de la fontaine',
+  nom: 'Place du puits',
   fond: 'assets/backgrounds/place.jpg',
   largeur: 1672,
   hauteur: 941,
-  taillePersonnages: 100,
+  taillePersonnages: 105,
   musique: {
     fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
     style: 'place',
   },
-  depart: [830, 640],
+  depart: [840, 680],
 
   marchable: [
     [
-      [100, 0], [330, 125], [500, 240], [600, 212], [760, 196], [900, 192], [1000, 207],
-      [1160, 255], [1300, 192], [1340, 120], [1450, 95], [1530, 180], [1500, 272],
-      [1290, 330], [1370, 385], [1350, 500], [1380, 600], [1300, 625],
-      [1672, 812], [1672, 941], [1590, 941], [1160, 708], [950, 815], [850, 772],
-      [520, 762], [400, 692], [330, 622], [210, 545], [300, 462], [300, 382],
-      [390, 300], [0, 95], [0, 0],
+      [750, 0], [935, 0], [945, 190], [1100, 195], [1200, 250], [1350, 295], [1450, 305],
+      [1460, 390], [1672, 395], [1672, 540], [1470, 545], [1460, 600], [1260, 650],
+      [1200, 700], [1000, 800], [985, 941], [700, 941], [690, 800], [600, 780], [460, 700],
+      [420, 640], [210, 600], [200, 550], [0, 545], [0, 400], [200, 395], [215, 330],
+      [260, 300], [580, 240], [600, 195], [745, 190],
     ],
   ],
   bloque: [
-    // la fontaine
-    [[650, 450], [720, 380], [830, 350], [950, 380], [1020, 450], [950, 520], [830, 545], [710, 520]],
+    // le puits
+    [[690, 480], [760, 420], [840, 405], [920, 420], [990, 480], [980, 530], [900, 560], [770, 560], [690, 530]],
   ],
 
   sorties: [
-    { x: 1560, y: 820, w: 112, h: 121, vers: 'allee', arrivee: [1500, 120], nom: 'Grande allée' },
-    { x: 0, y: 0, w: 120, h: 75, vers: 'ruelle', arrivee: [1320, 840], nom: 'Ruelle des artisans' },
-    { x: 1350, y: 100, w: 150, h: 110, vers: 'donjon', arrivee: [340, 690], nom: 'Allée du donjon' },
+    { x: 700, y: 900, w: 285, h: 41, vers: 'allee', arrivee: [830, 90], nom: 'Grande allée' },
+    { x: 0, y: 400, w: 40, h: 145, vers: 'ruelle', arrivee: [1590, 470], nom: 'Ruelle des artisans' },
+    { x: 750, y: 0, w: 185, h: 40, vers: 'lices', arrivee: [840, 870], nom: 'Les lices' },
+    { x: 1632, y: 395, w: 40, h: 145, ferme: 'Le marché aux bestiaux ouvrira bientôt…', nom: 'Vers le marché' },
   ],
 
   pnj: [
     {
-      id: 'aldo', nom: 'Aldo', role: 'Garde de la place', sprite: 'garde',
-      x: 560, y: 560,
+      id: 'aldo', nom: 'Aldo', role: 'Crieur public', sprite: 'artisan_bordeaux',
+      x: 560, y: 470,
       dialogues: [
         {
           texte: [
-            "Cette fontaine en forme de clé de sol a été offerte par le premier barde du village.",
-            "On raconte que l'eau chante quand on y jette une pièce… mais personne n'a jamais essayé.",
-            "En haut des escaliers, c'est l'allée du donjon. Par là-bas, au nord-ouest, la ruelle des artisans.",
+            "Oyez, oyez ! Ce puits est le cœur du village : tout le monde vient y chercher de l'eau… et des nouvelles !",
+            "Au nord, les lices où s'entraînent les chevaliers, puis le château. À l'ouest, la ruelle des artisans.",
           ],
         },
+      ],
+    },
+    {
+      id: 'tibo', nom: 'Tibo', role: 'Bouffon', sprite: 'bouffon',
+      x: 1130, y: 520,
+      dialogues: [
+        { texte: ['Hé hé ! Sais-tu pourquoi les musiciens n’ont jamais froid ?', '… Parce qu’ils ont toujours des notes « chaudes » ! Hi hi hi !'] },
+      ],
+    },
+    {
+      id: 'renaud', nom: 'Renaud', role: 'Musicien des rues', sprite: 'tambourin_cape',
+      x: 1050, y: 330, musicien: true,
+      dialogues: [
+        { texte: ["Le tambourin, c'est un petit tambour avec des cymbalettes. On le frappe, on le secoue… et tout le monde se met à danser !"] },
+      ],
+    },
+    {
+      id: 'agnes', nom: 'Agnès', role: 'Habitante', sprite: 'habitante_olive',
+      x: 380, y: 360,
+      dialogues: [
+        { texte: ["L'eau du puits est bien fraîche aujourd'hui. Tu as soif, petit ?"] },
       ],
     },
   ],

@@ -8,7 +8,9 @@ window.G = window.G || {};
 
 G.backgrounds = {};
 
-G.SPRITE_NAMES = ['heros', 'garde', 'chevalier', 'paysanne', 'marchand', 'flutiste', 'tambour', 'tambourin', 'cornemuse'];
+G.SPRITE_NAMES = ['heros', 'artisan_bordeaux', 'bouffon', 'chalemie', 'chevalier_bleu', 'chevalier_lion', 'cornemuse_plume',
+  'cornemuse', 'marchande_fruits', 'marchand_tissus', 'habitante_olive', 'habitante_panier', 'apprenti', 'tambour',
+  'tambourin', 'tambourin_cape', 'aubergiste', 'vieil_homme'];
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -47,7 +49,7 @@ async function boot() {
   await loadAssets((n, total) => (hint.textContent = `Chargement… ${n}/${total}`));
   const hasSave = G.quests.load();
   btn.disabled = false;
-  btn.textContent = hasSave ? '▶ Continuer' : '▶ Jouer';
+  btn.textContent = hasSave ? 'Continuer' : 'Jouer';
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   hint.textContent = isTouch
     ? 'Joystick pour marcher · touche un personnage pour lui parler'
@@ -61,7 +63,7 @@ async function boot() {
     if (!hasSave) G.quests.newGame();
     G.world.load(G.state.map, G.state.x, G.state.y);
     if (!hasSave) {
-      setTimeout(() => G.ui.toast('📜 Nouvelle mission : ' + G.QUESTS.bienvenue.titre, 'quest'), 1200);
+      setTimeout(() => G.ui.toast('Nouvelle mission : ' + G.QUESTS.bienvenue.titre, 'quest'), 1200);
       G.ui.setMissionBadge(true);
     }
   }, { once: true });

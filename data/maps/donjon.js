@@ -1,52 +1,47 @@
 // ============================================================
-//  ZONE : Allée du donjon (écuries et cour pavée)
+//  ZONE : Pont-levis et porte du château
 // ============================================================
 G.MAPS = G.MAPS || {};
 
 G.MAPS.donjon = {
-  nom: 'Allée du donjon',
+  nom: 'Le pont-levis',
   fond: 'assets/backgrounds/donjon.jpg',
   largeur: 1672,
   hauteur: 941,
-  taillePersonnages: 115,
+  taillePersonnages: 120,
   musique: {
     fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
     style: 'donjon',
   },
-  depart: [700, 600],
+  depart: [835, 760],
 
   marchable: [
     [
-      [0, 382], [160, 367], [580, 217], [620, 202], [1070, 332], [1360, 332],
-      [1390, 402], [1672, 472], [1672, 612], [1500, 772], [1500, 941], [1000, 941],
-      [620, 732], [300, 802], [170, 742], [160, 642], [0, 572],
+      [300, 600], [600, 590], [620, 410], [560, 330], [600, 275], [730, 262], [960, 262],
+      [1040, 300], [1020, 410], [1050, 590], [1380, 600], [1450, 700], [1450, 941],
+      [220, 941], [230, 700],
     ],
   ],
   bloque: [],
 
   sorties: [
-    { x: 165, y: 690, w: 150, h: 100, vers: 'place', arrivee: [1330, 290], nom: 'Place de la fontaine' },
-    { x: 1215, y: 300, w: 145, h: 45, ferme: 'Les portes du donjon sont closes. Le capitaine ne reçoit personne aujourd’hui.', nom: 'Donjon' },
+    { x: 300, y: 900, w: 1100, h: 41, vers: 'lices', arrivee: [840, 330], nom: 'Les lices' },
+    { x: 720, y: 240, w: 240, h: 40, ferme: 'La herse est baissée. Le capitaine ne reçoit personne aujourd’hui.', nom: 'Château' },
   ],
 
   pnj: [
     {
-      id: 'aldric', nom: 'Sire Aldric', role: 'Chevalier', sprite: 'chevalier',
-      x: 430, y: 410,
+      id: 'hugues', nom: 'Hugues', role: 'Garde du château', sprite: 'chevalier_lion',
+      x: 640, y: 320,
       dialogues: [
-        {
-          texte: [
-            "Salutations ! Je veille sur les chevaux du château.",
-            "Un jour, peut-être, tu monteras toi aussi un destrier de nos écuries…",
-          ],
-        },
+        { texte: ['On ne passe pas ! Le capitaine est en pleine réunion.', 'Reviens une autre fois, voyageur.'] },
       ],
     },
     {
-      id: 'hugues', nom: 'Hugues', role: 'Garde du donjon', sprite: 'garde',
-      x: 1160, y: 380, flip: true,
+      id: 'ewen', nom: 'Ewen', role: 'Sonneur du château', sprite: 'cornemuse_plume',
+      x: 1180, y: 680, musicien: true,
       dialogues: [
-        { texte: ['On ne passe pas ! Le capitaine est en pleine réunion.', 'Reviens une autre fois, voyageur.'] },
+        { texte: ["Quand le seigneur rentre de voyage, c'est moi qui l'annonce à la cornemuse !", "On l'entend jusqu'au bout de la vallée."] },
       ],
     },
   ],

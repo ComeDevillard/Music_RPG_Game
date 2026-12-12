@@ -116,7 +116,7 @@ G.world = {
     const exit = this.map.sorties.find((s) => G.geo.inRect(p.x, p.y, s)) || null;
     if (exit && exit !== this.insideExit) {
       if (exit.vers) this.goTo(exit);
-      else if (exit.ferme) G.ui.toast('🔒 ' + exit.ferme);
+      else if (exit.ferme) G.ui.toast(exit.ferme);
     }
     this.insideExit = exit;
   },
@@ -170,7 +170,9 @@ G.world = {
     const p = this.player;
     p.path = null;
     p.target = null;
-    p.flip = npc.x < p.x;
+    p.face(npc.x - p.x, npc.y - p.y);
+    const rd = G.LOOKS_RIGHT.has(npc.sprite);
+    npc.flip = p.x > npc.x ? !rd : rd; // le PNJ se tourne vers le héros
     G.ui.openDialog(npc);
   },
 
@@ -262,8 +264,8 @@ G.world = {
     ctx.lineTo(x + 7 * k, y - 20 * k);
     ctx.lineTo(x + 18 * k, y - 20 * k);
     ctx.closePath();
-    ctx.fillStyle = '#f3c75a';
-    ctx.strokeStyle = '#7d2235';
+    ctx.fillStyle = '#e9c46a';
+    ctx.strokeStyle = '#4a2a12';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.shadowColor = 'rgba(0,0,0,0.4)';
@@ -277,15 +279,18 @@ G.world = {
   drawMarker(ctx, n) {
     const y = n.y - n.height - 22 + Math.sin(n.t * 4) * 5;
     ctx.save();
-    ctx.fillStyle = '#e2b04a';
-    ctx.strokeStyle = '#7d2235';
-    ctx.lineWidth = 3;
+    const g = ctx.createRadialGradient(n.x - 4, y - 5, 2, n.x, y, 16);
+    g.addColorStop(0, '#f4dc9a');
+    g.addColorStop(1, '#a8782c');
+    ctx.fillStyle = g;
+    ctx.strokeStyle = '#4a2a12';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(n.x, y, 15, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#7d2235';
-    ctx.font = 'bold 22px sans-serif';
+    ctx.fillStyle = '#6e1a1a';
+    ctx.font = '700 22px Cinzel, Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('!', n.x, y + 1);
@@ -295,17 +300,17 @@ G.world = {
   drawName(ctx, n) {
     const text = n.data.nom;
     ctx.save();
-    ctx.font = 'bold 18px sans-serif';
-    const w = ctx.measureText(text).width + 18;
+    ctx.font = '600 20px "EB Garamond", Georgia, serif';
+    const w = ctx.measureText(text).width + 20;
     const y = n.y - n.height - 8;
-    ctx.fillStyle = 'rgba(20,60,58,0.9)';
-    ctx.strokeStyle = '#e2b04a';
+    ctx.fillStyle = 'rgba(40,26,14,0.88)';
+    ctx.strokeStyle = '#b8914a';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(n.x - w / 2, y - 26, w, 26, 8) : ctx.rect(n.x - w / 2, y - 26, w, 26);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#f6ead0';
+    ctx.fillStyle = '#f1e4c4';
     ctx.textAlign = 'center';
     ctx.fillText(text, n.x, y - 7);
     ctx.restore();

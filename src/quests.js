@@ -52,7 +52,7 @@ G.quests = {
     if (!G.QUESTS[id] || G.state.quests[id]) return;
     G.state.quests[id] = { statut: 'active', faits: {} };
     if (!silent) {
-      G.ui.toast('📜 Nouvelle mission : ' + G.QUESTS[id].titre, 'quest');
+      G.ui.toast('Nouvelle mission : ' + G.QUESTS[id].titre, 'quest');
       G.ui.setMissionBadge(true);
     }
     // les zones déjà visitées comptent tout de suite
@@ -76,7 +76,7 @@ G.quests = {
     if (!st || st.statut !== 'active') return;
     if (G.QUESTS[q].objectifs.every((o) => st.faits[o.id])) {
       st.statut = 'finie';
-      G.ui.toast('🏆 Mission terminée : ' + G.QUESTS[q].titre + ' — ' + G.QUESTS[q].fin, 'quest');
+      G.ui.toast('Mission accomplie : ' + G.QUESTS[q].titre + ' — ' + G.QUESTS[q].fin, 'quest');
     }
   },
 

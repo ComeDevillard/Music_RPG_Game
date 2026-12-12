@@ -57,7 +57,7 @@ G.ui = {
   },
 
   setZoneName(name) {
-    this.$('zone-label').textContent = '📍 ' + name;
+    this.$('zone-label').textContent = name;
     const b = this.$('zone-banner');
     b.textContent = name;
     b.classList.add('show');
@@ -155,11 +155,11 @@ G.ui = {
     for (const id of ids) {
       const q = G.QUESTS[id], st = G.state.quests[id];
       const done = st.statut === 'finie';
-      html += `<div class="quest ${done ? 'finished' : ''}"><h3>${done ? '🏆' : '📜'} ${this.escape(q.titre)}</h3>`;
+      html += `<div class="quest ${done ? 'finished' : ''}"><h3>${this.escape(q.titre)}${done ? ' <span class="seal">Accomplie</span>' : ''}</h3>`;
       html += `<p>${this.escape(done ? q.fin : q.description)}</p><ul>`;
       for (const o of q.objectifs) {
         const ok = st.faits[o.id];
-        html += `<li class="${ok ? 'done' : ''}">${ok ? '✅' : '⬜'} ${this.escape(o.texte)}</li>`;
+        html += `<li class="${ok ? 'done' : ''}"><span class="check">${ok ? '✔' : ''}</span>${this.escape(o.texte)}</li>`;
       }
       html += '</ul></div>';
     }
@@ -168,11 +168,12 @@ G.ui = {
 
   // Carte du village : les zones et leurs liens
   MAP_LAYOUT: {
-    ruelle: [90, 60],
-    place: [250, 130],
-    donjon: [410, 60],
-    allee: [370, 220],
-    taverne: [190, 270],
+    donjon: [250, 40],
+    lices: [250, 110],
+    place: [250, 180],
+    ruelle: [85, 180],
+    allee: [250, 250],
+    taverne: [420, 250],
   },
 
   renderMap() {
@@ -183,8 +184,8 @@ G.ui = {
         if (s.vers && L[id] && L[s.vers]) links.add([id, s.vers].sort().join('|'));
       }
     }
-    let svg = '<svg class="map-svg" viewBox="0 0 500 320">';
-    svg += '<rect x="2" y="2" width="496" height="316" rx="16" fill="#efe0bb" stroke="#c9a45e" stroke-width="2"/>';
+    let svg = '<svg class="map-svg" viewBox="0 0 500 300">';
+    svg += '<rect x="2" y="2" width="496" height="296" rx="6" fill="rgba(120,80,30,.08)" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="2 4"/>';
     for (const l of links) {
       const [a, b] = l.split('|');
       svg += `<line class="link" x1="${L[a][0]}" y1="${L[a][1]}" x2="${L[b][0]}" y2="${L[b][1]}"/>`;
@@ -193,7 +194,7 @@ G.ui = {
       const known = G.state.visited[id];
       const cur = G.state.map === id;
       const name = known ? G.MAPS[id].nom : '???';
-      const w = Math.max(80, name.length * 7.4 + 20);
+      const w = Math.max(80, name.length * 7.8 + 22);
       svg += `<g class="node ${cur ? 'current' : ''} ${known ? '' : 'unknown'}">`;
       svg += `<rect x="${L[id][0] - w / 2}" y="${L[id][1] - 16}" width="${w}" height="32" rx="10"/>`;
       svg += `<text x="${L[id][0]}" y="${L[id][1] + 5}">${this.escape(name)}</text>`;
@@ -208,7 +209,7 @@ G.ui = {
     const s = G.settings;
     const html = `
       <div class="setting">
-        <label>🔊 Musique <input type="range" id="set-volume" min="0" max="100" value="${Math.round(s.volume * 100)}"> <span id="set-volume-val">${Math.round(s.volume * 100)}%</span></label>
+        <label>Musique <input type="range" id="set-volume" min="0" max="100" value="${Math.round(s.volume * 100)}"> <span id="set-volume-val">${Math.round(s.volume * 100)}%</span></label>
         <small class="music-now" id="music-now">En cours : ${this.escape(G.audio.describe())}</small>
       </div>
       <div class="setting">
@@ -220,7 +221,14 @@ G.ui = {
       </div>
       <div class="setting">
         <button class="btn danger" id="set-reset">Recommencer la partie</button>
-      </div>`;
+      </div>
+      <details class="setting credits">
+        <summary>Crédits</summary>
+        <p>Décors, personnages et idée originale : Côme.<br>
+        Musiques : « La Rotta » et « Trotto », danses italiennes du XIVe siècle (enregistrements fournis par Côme).<br>
+        Polices : Cinzel (Natanael Gama) et EB Garamond (Georg Duffner, Octavio Pardo), licence SIL Open Font License.<br>
+        Programmation : Claude (Anthropic).</p>
+      </details>`;
     this.setPanel('Paramètres', html);
     const vol = this.$('set-volume');
     vol.oninput = () => {

@@ -1,5 +1,5 @@
 // ============================================================
-//  ZONE : Ruelle des artisans (maisons modestes)
+//  ZONE : Ruelle des artisans
 // ============================================================
 G.MAPS = G.MAPS || {};
 
@@ -8,35 +8,31 @@ G.MAPS.ruelle = {
   fond: 'assets/backgrounds/ruelle.jpg',
   largeur: 1672,
   hauteur: 941,
-  taillePersonnages: 115,
+  taillePersonnages: 130,
   musique: {
     fichier: 'assets/music/la-rotta.mp3', // « La Rotta » pour toutes les zones extérieures
     style: 'ruelle',
   },
-  depart: [800, 520],
+  depart: [840, 480],
 
   marchable: [
-    [
-      [110, 0], [300, 0], [390, 90], [560, 175], [760, 252], [800, 322], [990, 352],
-      [1110, 352], [1240, 392], [1440, 418], [1440, 500], [1660, 596], [1672, 600],
-      [1672, 760], [1580, 830], [1560, 941], [1150, 941], [1150, 900], [700, 762],
-      [560, 782], [380, 662], [200, 602], [0, 547], [0, 472], [150, 402], [170, 252],
-      [100, 122],
-    ],
+    [[0, 348], [1672, 348], [1672, 600], [0, 600]],
   ],
   bloque: [],
 
   sorties: [
-    { x: 1170, y: 890, w: 380, h: 51, vers: 'place', arrivee: [170, 110], nom: 'Place de la fontaine' },
-    { x: 110, y: 0, w: 190, h: 30, ferme: 'Ce chemin mène aux champs… il sera bientôt accessible !', nom: 'Vers les champs' },
-    { x: 1020, y: 325, w: 70, h: 40, ferme: 'La porte est fermée à clé.', nom: 'Maison' },
-    { x: 1460, y: 505, w: 60, h: 50, ferme: 'Personne ne répond… La porte est fermée.', nom: 'Maison' },
+    { x: 1632, y: 348, w: 40, h: 252, vers: 'place', arrivee: [70, 470], nom: 'Place du puits' },
+    { x: 0, y: 348, w: 40, h: 252, ferme: 'Ce chemin mène aux champs… il sera bientôt accessible !', nom: 'Vers les champs' },
+    { x: 285, y: 320, w: 70, h: 40, ferme: 'La porte est fermée à clé.', nom: 'Maison' },
+    { x: 625, y: 320, w: 70, h: 40, ferme: 'Personne ne répond… La porte est fermée.', nom: 'Maison' },
+    { x: 915, y: 310, w: 80, h: 45, ferme: 'Le portail du potager est verrouillé.', nom: 'Potager' },
+    { x: 1160, y: 320, w: 70, h: 40, ferme: 'On entend quelqu’un ronfler derrière la porte…', nom: 'Maison' },
   ],
 
   pnj: [
     {
-      id: 'marthe', nom: 'Marthe', role: 'Paysanne', sprite: 'paysanne',
-      x: 560, y: 430,
+      id: 'marthe', nom: 'Marthe', role: 'Marchande de fruits', sprite: 'marchande_fruits',
+      x: 520, y: 420,
       dialogues: [
         {
           si: ['active:troupe', '!objectif:troupe.trouver_fergus'],
@@ -52,18 +48,32 @@ G.MAPS.ruelle = {
     },
     {
       id: 'fergus', nom: 'Fergus', role: 'Joueur de cornemuse', sprite: 'cornemuse',
-      x: 1000, y: 640, flip: true,
+      x: 720, y: 470,
       visibleSi: ['!flag:fergus_sur_scene'],
       dialogues: [
         {
           si: ['active:troupe'],
           texte: [
-            'Hein ? Lise me cherche ? Par ma cornemuse… j’ai complètement oublié l’heure !',
-            "J'y cours tout de suite ! Préviens-la que j'arrive !",
+            'Hein ? Lucas me cherche ? Par ma cornemuse… j’ai complètement oublié l’heure !',
+            "J'y cours tout de suite ! Préviens-le que j'arrive !",
           ],
           effets: ['objectif:troupe.trouver_fergus', 'flag:fergus_sur_scene'],
         },
         { texte: ['Mmmh… ces pommes sont délicieuses. Je reste encore un peu.'] },
+      ],
+    },
+    {
+      id: 'mathurin', nom: 'Le vieux Mathurin', role: 'Ancien du village', sprite: 'vieil_homme',
+      x: 1300, y: 400,
+      dialogues: [
+        { texte: ["De mon temps, on dansait la rotta jusqu'au lever du soleil !", "Ah… mes jambes ne suivent plus, mais mes oreilles, si."] },
+      ],
+    },
+    {
+      id: 'colin', nom: 'Colin', role: 'Apprenti charpentier', sprite: 'apprenti',
+      x: 1050, y: 560,
+      dialogues: [
+        { texte: ["Mon maître dit qu'un bon charpentier doit avoir le rythme, comme un musicien : toc, toc, toc !"] },
       ],
     },
   ],
