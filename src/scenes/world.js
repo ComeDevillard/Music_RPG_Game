@@ -64,6 +64,7 @@ G.world = {
     this.map = map;
     this.mapId = mapId;
     this.bg = G.backgrounds[mapId];
+    this.foreground = (map.premierPlan || []).map((p) => this.cutForeground(p));
     const size = map.taillePersonnages;
     if (!this.player) this.player = new G.Player(x, y, size);
     this.player.x = x;
@@ -71,7 +72,6 @@ G.world = {
     this.player.height = size;
     this.player.path = null;
     this.player.target = null;
-    this.grid = new G.PathGrid(map.largeur, map.hauteur, 12, (px, py) => this.isWalkableStatic(px, py));
     this.refreshNpcs();
     // Si on apparaît dans une sortie, on ne la déclenche pas tout de suite
     this.insideExit = map.sorties.find((s) => G.geo.inRect(x, y, s)) || null;
@@ -86,6 +86,23 @@ G.world = {
     this.updateCamera(true);
   },
 
+  // Découpe un morceau du décor pour le redessiner devant les personnages.
+  // Il est trié avec eux grâce à "y" (= base), comme s'il en était un.
+  cutForeground({ forme, base }) {
+    const xs = forme.map((p) => p[0]), ys = forme.map((p) => p[1]);
+    const x = Math.min(...xs), y = Math.min(...ys);
+    const c = document.createElement('canvas');
+    c.width = Math.max(...xs) - x;
+    c.height = Math.max(...ys) - y;
+    const ctx = c.getContext('2d');
+    ctx.translate(-x, -y);
+    ctx.beginPath();
+    forme.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.clip();
+    if (this.bg) ctx.drawImage(this.bg, 0, 0, this.map.largeur, this.map.hauteur);
+    return { y: base, forme, draw: (out) => out.drawImage(c, x, y) };
+  },
+
   // Recrée les PNJ visibles (certains apparaissent selon les missions)
   refreshNpcs() {
     const size = this.map.taillePersonnages;
@@ -96,6 +113,10 @@ G.world = {
         c.data = p;
         return c;
       });
+    // La recherche de chemin contourne les murs et les PNJ (avec un peu de marge)
+    const r = size * 0.34;
+    const nearNpc = (x, y) => this.npcs.some((n) => Math.hypot(x - n.x, (y - n.y) * 2) < r);
+    this.grid = new G.PathGrid(this.map.largeur, this.map.hauteur, 12, (x, y) => this.isWalkableStatic(x, y) && !nearNpc(x, y));
   },
 
   // ----- Changement de zone avec fondu -----
@@ -171,8 +192,7 @@ G.world = {
     p.path = null;
     p.target = null;
     p.face(npc.x - p.x, npc.y - p.y);
-    const rd = G.LOOKS_RIGHT.has(npc.sprite);
-    npc.flip = p.x > npc.x ? !rd : rd; // le PNJ se tourne vers le héros
+    npc.flip = p.x < npc.x; // le PNJ se tourne vers le héros
     G.ui.openDialog(npc);
   },
 
@@ -236,12 +256,12 @@ G.world = {
       ctx.stroke();
     }
 
+    // Personnages et premiers plans triés du fond vers l'avant (les plus bas devant)
+    const all = [...this.npcs, this.player, ...this.foreground].sort((a, b) => a.y - b.y);
+    for (const c of all) c.draw(ctx);
+
     // Flèches au-dessus des portes où l'on peut entrer
     for (const s of this.map.sorties) if (s.porte && s.vers) this.drawDoorArrow(ctx, s);
-
-    // Personnages triés du fond vers l'avant (les plus bas devant)
-    const all = [...this.npcs, this.player].sort((a, b) => a.y - b.y);
-    for (const c of all) c.draw(ctx);
 
     // "!" au-dessus des PNJ qui ont une mission / une info importante
     for (const n of this.npcs) {
@@ -334,6 +354,7 @@ G.world = {
     ctx.save();
     m.marchable.forEach((p) => poly(p, 'rgba(60,220,90,0.18)', '#2ecc71'));
     m.bloque.forEach((p) => poly(p, 'rgba(230,50,50,0.3)', '#e74c3c'));
+    this.foreground.forEach((f) => poly(f.forme, 'rgba(180,80,255,0.15)', '#b450ff'));
     ctx.font = 'bold 16px sans-serif';
     for (const s of m.sorties) {
       ctx.fillStyle = s.vers ? 'rgba(60,140,255,0.35)' : 'rgba(255,160,40,0.35)';

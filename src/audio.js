@@ -2,7 +2,7 @@
 //  MUSIQUE PAR ZONE
 //
 //  Chaque zone indique dans data/maps/*.js :
-//     musique: { fichier: 'assets/music/allee.mp3', style: 'allee' }
+//     musique: { fichier: 'assets/music/la-rotta.mp3', style: 'marche' }
 //
 //  1) Si le fichier MP3 existe, il est joué en boucle.
 //  2) Sinon, une petite musique "de remplacement" est jouée,
@@ -63,7 +63,7 @@ G.audio = {
     this.current = null;
 
     const startSynth = () => {
-      const t = new G.SynthTrack(this, m.style || 'allee');
+      const t = m.style === 'ambiance' ? new G.AmbientTrack(this) : new G.SynthTrack(this, m.style);
       t.key = key;
       this.current = t;
       t.start();
@@ -87,6 +87,7 @@ G.audio = {
   describe() {
     if (!this.current) return 'Aucune';
     if (this.current instanceof G.FileTrack) return 'Fichier : ' + this.current.src;
+    if (this.current instanceof G.AmbientTrack) return 'Ambiance : vent et oiseaux';
     return 'Musique de remplacement (« ' + this.current.styleName + ' »)';
   },
 };
@@ -165,23 +166,95 @@ G.FileTrack = class {
 //  Chaque style a sa gamme, son tempo et ses instruments.
 // ------------------------------------------------------------
 G.MUSIC_STYLES = {
-  // Allée d'entrée : joyeux, majeur, flûte + bourdon
-  allee:   { tempo: 104, root: 62, scale: [0, 2, 4, 5, 7, 9, 11], lead: 'triangle', drone: true,  drums: 'none',   seed: 3 },
-  // Taverne : gigue rapide, mode dorien, tambourin
-  taverne: { tempo: 150, root: 62, scale: [0, 2, 3, 5, 7, 9, 10], lead: 'square',   drone: true,  drums: 'jig',    seed: 11 },
-  // Place : calme et lumineux, cloches
-  place:   { tempo: 84,  root: 65, scale: [0, 2, 4, 7, 9],        lead: 'sine',     drone: false, drums: 'none',   seed: 5, bells: true },
-  // Ruelle : mélancolique, mineur, lent
-  ruelle:  { tempo: 72,  root: 57, scale: [0, 2, 3, 5, 7, 8, 10], lead: 'triangle', drone: true,  drums: 'none',   seed: 8 },
-  // Donjon : marche solennelle
-  donjon:  { tempo: 96,  root: 55, scale: [0, 2, 4, 5, 7, 9, 10], lead: 'sawtooth', drone: false, drums: 'march',  seed: 21 },
+  // Marché : joyeux, majeur, flûte + bourdon
+  marche:  { tempo: 104, root: 62, scale: [0, 2, 4, 5, 7, 9, 11], lead: 'triangle', drone: true,  drums: 'none', seed: 3 },
+  // Banquet : gigue rapide, mode dorien, tambourin
+  banquet: { tempo: 150, root: 62, scale: [0, 2, 3, 5, 7, 9, 10], lead: 'square',   drone: true,  drums: 'jig',  seed: 11 },
+  // Église : une seule voix, lente, sans basse ni percussion (en attendant le chant grégorien)
+  eglise:  { tempo: 34,  root: 50, scale: [0, 2, 3, 5, 7, 9, 10], lead: 'triangle', drone: false, drums: 'none', seed: 8, bass: false, hold: 1.7 },
+};
+
+// ------------------------------------------------------------
+//  Bande-son discrète des lieux sans musique : vent et oiseaux,
+//  fabriquée par le navigateur.   musique: { style: 'ambiance' }
+// ------------------------------------------------------------
+G.AmbientTrack = class {
+  constructor(audio) {
+    this.audio = audio;
+    this.styleName = 'ambiance';
+  }
+
+  start() {
+    const ctx = this.audio.ctx;
+    this.out = ctx.createGain();
+    this.out.gain.value = 0;
+    this.out.gain.linearRampToValueAtTime(0.5, ctx.currentTime + this.audio.FADE);
+    this.out.connect(this.audio.master);
+
+    // Vent : bruit très adouci, qui enfle et retombe lentement
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.wind = ctx.createBufferSource();
+    this.wind.buffer = buf;
+    this.wind.loop = true;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 320;
+    const g = ctx.createGain();
+    g.gain.value = 0.12;
+    this.swell = ctx.createOscillator();
+    this.swell.frequency.value = 0.09;
+    const depth = ctx.createGain();
+    depth.gain.value = 0.06;
+    this.swell.connect(depth); depth.connect(g.gain);
+    this.wind.connect(low); low.connect(g); g.connect(this.out);
+    this.wind.start();
+    this.swell.start();
+    this.nextBird();
+  }
+
+  // Un petit chant d'oiseau de temps en temps
+  nextBird() {
+    this.timer = setTimeout(() => {
+      const ctx = this.audio.ctx;
+      if (ctx.state === 'running') {
+        const base = 2400 + Math.random() * 1600;
+        const n = 2 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < n; i++) {
+          const t = ctx.currentTime + i * 0.14;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.setValueAtTime(base * (1 + Math.random() * 0.15), t);
+          o.frequency.exponentialRampToValueAtTime(base * 0.8, t + 0.09);
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.05, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + 0.1);
+          o.connect(g); g.connect(this.out);
+          o.start(t); o.stop(t + 0.12);
+        }
+      }
+      this.nextBird();
+    }, 1500 + Math.random() * 4500);
+  }
+
+  pause() {}
+  resume() {}
+
+  stop() {
+    const ctx = this.audio.ctx, now = ctx.currentTime;
+    clearTimeout(this.timer);
+    this.out.gain.cancelScheduledValues(now);
+    this.out.gain.setValueAtTime(this.out.gain.value, now);
+    this.out.gain.linearRampToValueAtTime(0, now + this.audio.FADE);
+    setTimeout(() => { this.wind.stop(); this.swell.stop(); this.out.disconnect(); }, this.audio.FADE * 1000 + 100);
+  }
 };
 
 G.SynthTrack = class {
   constructor(audio, styleName) {
     this.audio = audio;
     this.styleName = styleName;
-    this.style = G.MUSIC_STYLES[styleName] || G.MUSIC_STYLES.allee;
+    this.style = G.MUSIC_STYLES[styleName] || G.MUSIC_STYLES.marche;
     this.melody = this.makeMelody(this.style.seed, 32);
   }
 
@@ -251,10 +324,9 @@ G.SynthTrack = class {
   playStep(i, t) {
     const st = this.style;
     const deg = this.melody[i % this.melody.length];
-    if (deg !== null) this.note(this.freq(deg, 1), t, this.stepDur * 0.95, st.lead, st.lead === 'sine' ? 0.22 : 0.1);
-    if (st.bells && i % 8 === 0) this.note(this.freq(this.melody[(i + 3) % 32] ?? 0, 2), t, 1.5, 'sine', 0.06);
+    if (deg !== null) this.note(this.freq(deg, 1), t, this.stepDur * (st.hold || 0.95), st.lead, st.lead === 'sine' ? 0.22 : 0.1);
     // Basse : tonique et quinte
-    if (i % 4 === 0) {
+    if (st.bass !== false && i % 4 === 0) {
       const bar = Math.floor(i / 8) % 4;
       const bassDeg = [0, 3, 4, 0][bar];
       this.note(this.freq(bassDeg, -1), t, this.stepDur * 3.5, 'triangle', 0.16);
@@ -263,9 +335,6 @@ G.SynthTrack = class {
     if (st.drums === 'jig') {
       if (i % 3 === 0) this.drum(t, 'boum');
       if (i % 3 === 2) this.drum(t, 'tsi');
-    } else if (st.drums === 'march') {
-      if (i % 4 === 0) this.drum(t, 'boum');
-      if (i % 8 === 6 || i % 8 === 7) this.drum(t, 'ra');
     }
   }
 

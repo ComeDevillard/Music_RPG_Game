@@ -8,10 +8,7 @@ G.sprites = {}; // images chargées : G.sprites.aubergiste, G.sprites.heros…
 // Planches animées : taille d'une image (fw x fh) dans la planche.
 // Lignes du héros : 0 = face (bas), 1 = profil gauche, 2 = 3/4 bas-gauche,
 // 3 = 3/4 haut-gauche, 4 = dos (haut). Vers la droite, on retourne l'image.
-// Personnages dont l'image regarde vers la droite (les autres regardent vers la gauche)
-G.LOOKS_RIGHT = new Set(['artisan_bordeaux', 'marchande_fruits', 'habitante_olive', 'habitante_panier',
-  'apprenti', 'tambourin', 'tambourin_cape', 'aubergiste', 'vieil_homme']);
-
+// Les images des PNJ regardent toutes vers la droite.
 G.SHEETS = {
   heros: { fw: 140, fh: 240 },
 };

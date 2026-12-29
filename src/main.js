@@ -63,7 +63,7 @@ async function boot() {
     if (!hasSave) G.quests.newGame();
     G.world.load(G.state.map, G.state.x, G.state.y);
     if (!hasSave) {
-      setTimeout(() => G.ui.toast('Nouvelle mission : ' + G.QUESTS.bienvenue.titre, 'quest'), 1200);
+      setTimeout(() => G.ui.toast('Nouvelle mission : ' + G.QUESTS[G.START_QUESTS[0]].titre, 'quest'), 1200);
       G.ui.setMissionBadge(true);
     }
   }, { once: true });

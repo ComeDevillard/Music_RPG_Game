@@ -19,9 +19,8 @@ G.quests = {
     G.state.quests = {};
     G.state.flags = {};
     G.state.visited = {};
-    G.state.map = 'allee';
-    G.state.x = G.MAPS.allee.depart[0];
-    G.state.y = G.MAPS.allee.depart[1];
+    G.state.map = G.START_MAP;
+    [G.state.x, G.state.y] = G.MAPS[G.START_MAP].depart;
     for (const id of G.START_QUESTS) this.start(id, true);
   },
 

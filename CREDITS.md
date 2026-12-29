@@ -2,9 +2,11 @@
 
 | Élément | Auteur / source | Licence |
 | --- | --- | --- |
-| Décors (6 zones) et personnages (héros + 17 villageois) | Images fournies par Côme | Utilisées avec l'accord de Côme |
-| Musique « La Rotta » (extérieur) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
-| Musique « Trotto » (taverne) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
+| Décors (8 scènes) et personnages (héros + 17 villageois) | Images fournies par Côme | Utilisées avec l'accord de Côme |
+| Musique « La Rotta » (place du marché) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
+| Musique « Trotto » (salle du banquet) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
+| Ambiance (vent, oiseaux) et musique de l'église | Fabriquées par le navigateur | Aucun enregistrement |
+| Textes sur les instruments et l'abbaye | Professeurs de musique et d'histoire, transmis par Côme | Utilisés avec l'accord de Côme |
 | Police Cinzel | Natanael Gama, via Google Fonts | SIL Open Font License 1.1 |
 | Police EB Garamond | Georg Duffner et Octavio Pardo, via Google Fonts | SIL Open Font License 1.1 |
 | Interface (cadres, boutons, icônes) | Dessinée en CSS et SVG pour ce jeu | Aucune image externe |

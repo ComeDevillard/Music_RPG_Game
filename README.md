@@ -1,7 +1,7 @@
 # 🎵 Le Village des Mélodies
 
-Un petit jeu d'exploration dans un village médiéval, jouable dans le navigateur, sur ordinateur et sur smartphone.
-Chaque zone a sa propre musique.
+Un petit jeu d'exploration dans une cité médiévale, jouable dans le navigateur, sur ordinateur et sur smartphone.
+La musique et l'ambiance changent selon la scène.
 
 ## Jouer
 
@@ -17,11 +17,21 @@ Chaque zone a sa propre musique.
 | Passer le dialogue | Clic, Espace ou Entrée | Toucher la bulle |
 | Missions / Carte / Paramètres | Pictos en haut à droite (ou M / C / P) | Pictos en haut à droite |
 
-Marcher sur un bord de l'écran, sur un chemin, emmène dans la zone suivante. La porte de la taverne (flèche dorée) fait entrer dedans.
+Marcher sur un bord de l'écran, sur un chemin, emmène dans la scène suivante. Une flèche dorée signale les portes où l'on peut entrer (église, logis seigneurial).
 
-### Les zones
+### Les scènes
 
-Grande allée (départ) → Taverne · Place du puits → Ruelle des artisans · Les lices → Pont-levis du château.
+```
+                                              Banquet
+                                                 |
+                                             Haute cour
+                                                 |
+Dans l'église --- Place de l'abbaye --- Entrée de la haute cour
+                          |                      |
+                   Place du marché -------- Rue étroite
+                                                 |
+                                         Devant le château (départ)
+```
 
 ## Mettre le jeu en ligne avec GitHub Pages (gratuit)
 
@@ -31,10 +41,12 @@ Grande allée (départ) → Taverne · Place du puits → Ruelle des artisans ·
 
 ## Musiques
 
-| Zones | Musique | Fichier |
+| Scènes | Son | Fichier |
 | --- | --- | --- |
-| Extérieur (allée, place, ruelle, lices, pont-levis) | La Rotta | `assets/music/la-rotta.mp3` |
-| Taverne | Trotto | `assets/music/trotto.mp3` |
+| Place du marché | La Rotta | `assets/music/la-rotta.mp3` |
+| Salle du banquet | Trotto (provisoire) | `assets/music/trotto.mp3` |
+| Dans l'église | Mélodie lente provisoire, en attendant un chant grégorien | fabriquée par le navigateur |
+| Les cinq autres | Ambiance discrète : vent et oiseaux | fabriquée par le navigateur |
 
 Pour changer la musique d'une zone, dépose un MP3 dans `assets/music/` et indique son nom dans la ligne `fichier:` du fichier de la zone (`data/maps/...js`).
 Les zones qui partagent le même fichier gardent la musique sans coupure quand on passe de l'une à l'autre.
@@ -42,7 +54,7 @@ Si un fichier manque, le jeu joue une petite musique de remplacement fabriquée 
 
 ## Flèches au-dessus des portes
 
-Une sortie avec `porte: true` affiche une flèche dorée au-dessus de la porte (voir la taverne dans `data/maps/allee.js`).
+Une sortie avec `porte: true` affiche une flèche dorée au-dessus de la porte (voir l'église dans `data/maps/abbaye.js`).
 
 ## Organisation des fichiers
 
@@ -76,6 +88,7 @@ Voir [CREDITS.md](CREDITS.md). Les crédits sont aussi affichés dans le jeu (Pa
 Dans le jeu, ouvre **Paramètres** et coche **Mode créateur**. Tu verras :
 - en **vert** les endroits où l'on peut marcher (`marchable`),
 - en **rouge** les obstacles (`bloque`),
+- en **violet** les morceaux du décor qui passent devant les personnages (`premierPlan`),
 - en **bleu** les sorties vers une autre zone, en **orange** les portes fermées (`sorties`).
 
 Clique dans le décor : les coordonnées du point s'affichent. Recopie-les dans le fichier de la zone (`data/maps/...js`) pour ajuster les formes, ajouter une sortie ou placer un personnage.
