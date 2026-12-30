@@ -2,7 +2,8 @@
 //  MUSIQUE PAR ZONE
 //
 //  Chaque zone indique dans data/maps/*.js :
-//     musique: { fichier: 'assets/music/la-rotta.mp3', style: 'marche' }
+//     musique: { son: 'la-rotta', style: 'marche' }
+//  Le son est décrit dans data/sons.js ('silence' = aucun son).
 //
 //  1) Si le fichier MP3 existe, il est joué en boucle.
 //  2) Sinon, une petite musique "de remplacement" est jouée,
@@ -21,6 +22,9 @@ G.audio = {
   volume: 0.7,
   muted: false,
   missing: new Set(), // fichiers MP3 introuvables (pour ne pas réessayer)
+  locaux: new Map(),  // sons ajoutés dans l'atelier : clé -> { blob }
+  tampons: new Map(), // sons décodés, prêts à jouer
+  extrait: null,      // son en cours par-dessus la musique
   FADE: 1.5,          // durée du fondu en secondes
 
   // Doit être appelé après un clic/toucher (obligatoire sur smartphone)
@@ -31,12 +35,12 @@ G.audio = {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
-      this.effets = this.ctx.createGain(); // extraits des quiz : pas baissés avec la musique
+      this.effets = this.ctx.createGain(); // sons des instruments : pas baissés avec la musique
       this.effets.connect(this.ctx.destination);
       this.applyVolume();
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) { this.ctx.suspend(); if (this.current) this.current.pause(); }
-        else { this.ctx.resume(); if (this.current) this.current.resume(); }
+        if (document.hidden) { this.ctx.suspend(); if (this.current) this.current.pause(); if (this.extrait) this.extrait.pause(); }
+        else { this.ctx.resume(); if (this.current) this.current.resume(); if (this.extrait) this.extrait.resume(); }
       });
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -56,67 +60,96 @@ G.audio = {
     if (this.current && this.current.onVolume) this.current.onVolume();
   },
 
-  // Fait entendre l'extrait d'un quiz, en baissant la musique de la scène.
-  // nom -> fichier dans G.EXTRAITS (data/quests.js), sinon un son provisoire.
-  jouerExtrait(nom) {
-    if (!this.ctx) return;
+  // Adresse d'un fichier. "local:…" = un son ajouté dans l'atelier, pas encore publié
+  adresse(fichier) {
+    if (!fichier.startsWith('local:')) return fichier;
+    const s = this.locaux.get(fichier.slice(6));
+    return s ? s.url || (s.url = URL.createObjectURL(s.blob)) : '';
+  },
+
+  // Fichier décodé, gardé en mémoire (pas les longues musiques : trop lourdes).
+  // Contrairement à <audio>, il peut démarrer sans toucher l'écran sur iPhone.
+  tampon(fichier) {
+    if (!this.tampons.has(fichier)) {
+      const local = fichier.startsWith('local:') && this.locaux.get(fichier.slice(6));
+      const octets = local ? local.blob.arrayBuffer() : fetch(fichier).then((r) => {
+        if (!r.ok) throw new Error('Son introuvable : ' + fichier);
+        return r.arrayBuffer();
+      });
+      this.tampons.set(fichier, octets.then((o) => {
+        if (o.byteLength > 2.5e6) throw new Error('Trop long pour être décodé');
+        return this.ctx.decodeAudioData(o);
+      }));
+      this.tampons.get(fichier).catch(() => {});
+    }
+    return this.tampons.get(fichier);
+  },
+
+  // Prépare les sons des personnages d'une scène et oublie les autres
+  precharger(ids) {
+    if (!this.ctx || location.protocol === 'file:') return;
+    const f = new Set(ids.filter((id) => G.SONS[id]).map((id) => G.SONS[id].fichier));
+    for (const k of this.tampons.keys()) if (!f.has(k)) this.tampons.delete(k);
+    f.forEach((x) => this.tampon(x));
+  },
+
+  // Fait entendre un son de data/sons.js en baissant la musique de la scène.
+  // long : lu au fur et à mesure (écoute d'une musique dans l'atelier)
+  jouerExtrait(id, long) {
+    const s = G.SONS[id];
+    if (!this.ctx || !s) return;
     this.stopExtrait();
     this.duck = true;
     this.applyVolume();
-    const src = G.EXTRAITS[nom];
-    if (src) {
-      const el = new Audio(src);
-      el.volume = this.muted ? 0 : this.volume;
-      el.onended = () => this.stopExtrait();
-      el.play().catch(() => this.stopExtrait());
-      this.extrait = { stop: () => el.pause() };
-      return;
+    const sortie = this.ctx.createGain();
+    sortie.gain.value = s.volume ?? 1;
+    sortie.connect(this.effets);
+    const e = this.extrait = { id, sortie, arreter() {}, pause() {}, resume() {} };
+    const fini = () => { if (this.extrait === e) this.stopExtrait(); };
+    const lire = () => {
+      const el = new Audio(this.adresse(s.fichier));
+      if (location.protocol !== 'file:') this.ctx.createMediaElementSource(el).connect(sortie);
+      else el.volume = this.muted ? 0 : G.geo.clamp(this.volume * (s.volume ?? 1), 0, 1);
+      el.onended = el.onerror = fini;
+      e.arreter = e.pause = () => el.pause();
+      e.resume = () => el.play().catch(fini);
+      e.resume();
+    };
+    if (long || location.protocol === 'file:') lire();
+    else {
+      this.tampon(s.fichier).then((b) => {
+        if (this.extrait !== e) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = b;
+        src.onended = fini;
+        src.connect(sortie);
+        src.start();
+        e.arreter = () => src.stop();
+      }, () => { if (this.extrait === e) lire(); });
     }
-    const c = this.ctx, t = c.currentTime + 0.25, out = c.createGain();
-    out.connect(this.effets);
-    let fin;
-    if (nom === 'tak') {
-      fin = 2.4;
-      for (const d of [0, 0.4, 0.6, 0.8, 1.2, 1.6, 1.8, 2]) {
-        const b = c.createBuffer(1, 3000, c.sampleRate), a = b.getChannelData(0);
-        for (let i = 0; i < 3000; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / 3000) ** 3;
-        const s = c.createBufferSource();
-        s.buffer = b;
-        s.connect(out);
-        s.start(t + d);
-      }
-    } else {
-      fin = 2.6;
-      [440, 494, 523, 587, 523, 494, 440, 392, 440].forEach((hz, i) => {
-        const o = c.createOscillator(), f = c.createBiquadFilter(), v = c.createGain(), d = t + i * 0.26;
-        o.type = 'sawtooth';
-        o.frequency.value = hz;
-        f.frequency.value = 2200;
-        v.gain.setValueAtTime(0.16, d);
-        v.gain.linearRampToValueAtTime(0, d + 0.25);
-        o.connect(f).connect(v).connect(out);
-        o.start(d);
-        o.stop(d + 0.26);
-      });
-    }
-    const timer = setTimeout(() => this.stopExtrait(), (fin + 0.4) * 1000);
-    this.extrait = { stop: () => { clearTimeout(timer); out.disconnect(); } };
+    this.surExtrait();
   },
 
   stopExtrait() {
-    if (this.extrait) this.extrait.stop();
+    const e = this.extrait;
     this.extrait = null;
+    if (e) { e.arreter(); e.sortie.disconnect(); }
     if (this.duck) { this.duck = false; this.applyVolume(); }
+    if (e) this.surExtrait();
   },
+
+  surExtrait() {}, // appelé quand un son démarre ou s'arrête (remplacé par src/ui.js)
 
   // Joue la musique d'une zone
   playZone(map) {
     if (!this.ctx || !map.musique) return;
-    const m = map.musique;
-    const key = m.fichier || m.style;
+    const m = map.musique, son = G.SONS[m.son];
+    const fichier = son && son.fichier;
+    const key = m.son === 'silence' ? 'silence' : fichier || m.style;
     if (this.current && this.current.key === key) return; // déjà en cours
     if (this.current) this.current.stop();
     this.current = null;
+    if (key === 'silence') return;
 
     const startSynth = () => {
       const t = m.style === 'ambiance' ? new G.AmbientTrack(this) : new G.SynthTrack(this, m.style);
@@ -125,10 +158,10 @@ G.audio = {
       t.start();
     };
 
-    if (m.fichier && !this.missing.has(m.fichier)) {
-      const t = new G.FileTrack(this, m.fichier, () => {
+    if (fichier && !this.missing.has(fichier)) {
+      const t = new G.FileTrack(this, son, () => {
         // fichier introuvable -> musique de remplacement
-        this.missing.add(m.fichier);
+        this.missing.add(fichier);
         if (this.current === t) startSynth();
       });
       t.key = key;
@@ -142,7 +175,7 @@ G.audio = {
   // Nom de la musique en cours (pour les paramètres)
   describe() {
     if (!this.current) return 'Aucune';
-    if (this.current instanceof G.FileTrack) return 'Fichier : ' + this.current.src;
+    if (this.current instanceof G.FileTrack) return this.current.son.nom;
     if (this.current instanceof G.AmbientTrack) return 'Ambiance : vent et oiseaux';
     return 'Musique de remplacement (« ' + this.current.styleName + ' »)';
   },
@@ -152,9 +185,10 @@ G.audio = {
 //  Lecture d'un fichier audio (MP3, OGG…)
 // ------------------------------------------------------------
 G.FileTrack = class {
-  constructor(audio, src, onMissing) {
+  constructor(audio, son, onMissing) {
     this.audio = audio;
-    this.src = src;
+    this.son = son;
+    this.volume = son.volume ?? 1;
     this.onMissing = onMissing;
     this.fade = 0;
     this.el = new Audio();
@@ -165,7 +199,7 @@ G.FileTrack = class {
     let failed = false;
     const fail = () => { if (!failed) { failed = true; this.stopped = true; onMissing(); } };
     this.el.addEventListener('error', fail);
-    this.el.src = src;
+    this.el.src = audio.adresse(son.fichier);
     this.fail = fail;
   }
 
@@ -176,7 +210,7 @@ G.FileTrack = class {
       this.gain.gain.value = 0;
       a.ctx.createMediaElementSource(this.el).connect(this.gain);
       this.gain.connect(a.master);
-      this.gain.gain.linearRampToValueAtTime(1, a.ctx.currentTime + a.FADE);
+      this.gain.gain.linearRampToValueAtTime(this.volume, a.ctx.currentTime + a.FADE);
     } else {
       this.el.volume = 0;
       this.fadeTo(1);
@@ -196,7 +230,7 @@ G.FileTrack = class {
   }
 
   onVolume() {
-    if (!this.useGraph) this.el.volume = G.geo.clamp(this.fade * this.audio.level, 0, 1);
+    if (!this.useGraph) this.el.volume = G.geo.clamp(this.fade * this.volume * this.audio.level, 0, 1);
   }
 
   pause() { this.el.pause(); }

@@ -12,7 +12,7 @@ G.MAPS.haute_cour = {
   largeur: 1672,
   hauteur: 941,
   taillePersonnages: 95,
-  musique: { style: 'ambiance' },
+  musique: { son: 'ambiance-cite', style: 'ambiance' },
   depart: [830, 620],
 
   marchable: [

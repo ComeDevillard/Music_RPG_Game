@@ -39,7 +39,7 @@ Une espionne se fait passer pour une musicienne et doit rapporter 11 éléments 
 
 ## L'atelier (mode édition)
 
-L'atelier (`atelier.html`) permet à Côme et aux professeurs de déplacer les personnages et de changer les textes et les images. Rien dans le jeu n'y mène. Son programme (`atelier.json`) est chiffré : sans le code, la page ne contient rien d'utilisable. Le code n'est pas dans ce dépôt.
+L'atelier (`atelier.html`) permet à Côme et aux professeurs de déplacer les personnages et de changer les textes, les images, les sons et les musiques. Rien dans le jeu n'y mène. Son programme (`atelier.json`) est chiffré : sans le code, la page ne contient rien d'utilisable. Le code n'est pas dans ce dépôt.
 
 Les changements restent dans le navigateur de la personne. Elle télécharge un fichier, qui est ensuite ajouté à `data/reglages.js` par :
 
@@ -53,9 +53,13 @@ node outils/appliquer-reglages.mjs mes-reglages.json
 
 Toutes les répliques sont dans `data/textes.js`, avec un mode d'emploi en haut du fichier. L'ordre des quêtes est dans `data/quests.js`. Dans `data/maps/*.js`, chaque personnage indique quel texte il dit (`cle`) et à quelles conditions (`si`).
 
-### Ajouter les extraits sonores des quiz
+### Les sons des instruments
 
-Dépose un MP3 dans `assets/sounds/`, puis indique son chemin dans `G.EXTRAITS` (`data/quests.js`). Sans fichier, le jeu joue un son provisoire.
+Un musicien joue dès qu'on ouvre son dialogue. La musique de la scène baisse pendant ce temps, et un bouton permet d'arrêter ou de réécouter.
+
+Le plus simple est de passer par l'atelier, bouton « Sons et musiques » : on y ajoute, remplace et règle les sons, et on choisit la musique de chaque scène. À la main : dépose un MP3 dans `assets/sounds/`, ajoute-le à `data/sons.js`, puis écris son nom à la fin du dialogue dans `data/textes.js`.
+
+Il manque encore la vielle à roue (Anselme), le rebec (Guilhem) et le chant grégorien (église).
 
 ## Mettre le jeu en ligne avec GitHub Pages (gratuit)
 
@@ -67,12 +71,13 @@ Dépose un MP3 dans `assets/sounds/`, puis indique son chemin dans `G.EXTRAITS` 
 
 | Scènes | Son | Fichier |
 | --- | --- | --- |
+| Rue étroite, abbaye, entrée de la haute cour, haute cour | Ambiance de la cité (boucle de 90 s) | `assets/music/ambiance-cite.mp3` |
 | Place du marché | La Rotta | `assets/music/la-rotta.mp3` |
 | Salle du banquet | Trotto (provisoire) | `assets/music/trotto.mp3` |
 | Dans l'église | Mélodie lente provisoire, en attendant un chant grégorien | fabriquée par le navigateur |
-| Les cinq autres | Ambiance discrète : vent et oiseaux | fabriquée par le navigateur |
+| Devant le château | Ambiance discrète : vent et oiseaux | fabriquée par le navigateur |
 
-Pour changer la musique d'une zone, dépose un MP3 dans `assets/music/` et indique son nom dans la ligne `fichier:` du fichier de la zone (`data/maps/...js`).
+Pour changer la musique d'une zone, utilise l'atelier, ou dépose un MP3 dans `assets/music/`, ajoute-le à `data/sons.js` et indique son nom dans la ligne `musique:` de la zone (`data/maps/...js`).
 Les zones qui partagent le même fichier gardent la musique sans coupure quand on passe de l'une à l'autre.
 Si un fichier manque, le jeu joue une petite musique de remplacement fabriquée par le navigateur.
 
@@ -96,15 +101,17 @@ src/audio.js          musique par zone (MP3 + musique de remplacement)
 src/quests.js         avancée dans l'histoire, conditions, sauvegarde
 src/ui.js             dialogues plein écran, carnet, carte, paramètres
 data/reglages.js      les changements faits dans l'atelier
+data/sons.js          la liste des sons et des musiques
 data/textes.js        toutes les répliques et les fiches du carnet
 data/maps/*.js        un fichier par zone : décor, zones bloquantes, sorties, personnages
-data/quests.js        l'ordre des quêtes, les extraits sonores
+data/quests.js        l'ordre des quêtes
 assets/backgrounds/   les décors
 assets/sprites/       les personnages découpés (heros.png et heros_rouge.png = planches animées 3 x 5)
 assets/portraits/     les grands portraits des dialogues (même nom que le sprite)
                       convives_*.png/webp : deux personnes assises sur un banc, vues ensemble
 assets/objets/        les images du carnet et des quiz
-assets/music/         tes musiques
+assets/music/         les musiques et ambiances des scènes
+assets/sounds/        les sons des instruments
 ```
 
 ## Le héros animé

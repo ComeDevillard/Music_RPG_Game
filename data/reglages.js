@@ -6,6 +6,7 @@
 //   persos : { "scene.personnage": { x, y, flip, taille, nom… } }
 //   textes : { "renaud.1.quiz": "…" }  (voir src/reglages.js)
 //   images : { nom: "assets/perso/nom.webp" }  images ajoutées par Côme
+//   sons   : { nom: { nom, fichier, volume } }  sons ajoutés ou remplacés (voir data/sons.js)
 // ============================================================
 window.G = window.G || {};
 
@@ -138,5 +139,6 @@ G.REGLAGES = {
     }
   },
   "textes": {},
-  "images": {}
+  "images": {},
+  "sons": {}
 };

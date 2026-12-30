@@ -21,12 +21,5 @@ G.BUTS = [
   { texte: 'Le seigneur te fait signe : va lui parler', lieu: 'banquet' },
 ];
 
-// Extraits sonores des quiz. Sans fichier, le jeu joue un son provisoire.
-// Exemple : melodie: 'assets/sounds/chalemie.mp3'
-G.EXTRAITS = {
-  tak: null,     // le tambourin de Renaud
-  melodie: null, // la chalémie, chez le marchand d'étoffes
-};
-
 G.START_MAP = 'devant_chateau';
 G.OR_DEPART = 16; // 15 pièces pour la robe, 1 pour le mendiant
