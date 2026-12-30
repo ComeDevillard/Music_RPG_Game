@@ -41,13 +41,21 @@ Une espionne se fait passer pour une musicienne et doit rapporter 11 éléments 
 
 L'atelier (`atelier.html`) permet à Côme et aux professeurs de déplacer les personnages et de changer les textes, les images, les sons et les musiques. Rien dans le jeu n'y mène. Son programme (`atelier.json`) est chiffré : sans le code, la page ne contient rien d'utilisable. Le code n'est pas dans ce dépôt.
 
-Les changements restent dans le navigateur de la personne. Elle télécharge un fichier, qui est ensuite ajouté à `data/reglages.js` par :
+Les changements restent d'abord dans le navigateur de la personne. « Enregistrer », puis « Publier dans le jeu », les met en ligne pour tous les joueurs, sans passer par GitHub. Si deux personnes publient, leurs changements sont réunis. Chaque publication est gardée : on peut remettre une version d'avant.
+
+Les publications sont dans un projet Supabase gratuit, `village-des-melodies` (voir `supabase/`) :
+
+- le jeu lit la dernière publication au démarrage. Si le service ne répond pas, il utilise la dernière copie gardée par le navigateur, sinon `data/reglages.js` ;
+- la fonction `atelier` vérifie le code et le contenu avant d'écrire. L'empreinte du code est dans la table `acces` ;
+- Supabase met en pause un projet gratuit presque inutilisé pendant 7 jours, après un e-mail d'avertissement. Pour le relancer : « Resume project » dans le tableau de bord Supabase.
+
+On peut aussi ajouter un fichier de changements à `data/reglages.js` par :
 
 ```
 node outils/appliquer-reglages.mjs mes-reglages.json
 ```
 
-`data/reglages.js` passe par-dessus `data/maps/*.js` et `data/textes.js`. Avant de corriger un texte dans `data/textes.js`, regarde s'il a déjà une version dans `data/reglages.js`.
+`data/reglages.js`, puis la dernière publication, passent par-dessus `data/maps/*.js` et `data/textes.js`. Avant de corriger un texte dans `data/textes.js`, regarde s'il a déjà été changé dans l'atelier.
 
 ### Modifier les textes
 
