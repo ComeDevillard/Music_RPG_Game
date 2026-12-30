@@ -9,7 +9,7 @@ window.G = window.G || {};
 G.backgrounds = {};
 
 // Le héros + toutes les images utilisées par les personnages des scènes
-G.SPRITE_NAMES = [...new Set(['heros', ...Object.values(G.MAPS).flatMap((m) => m.pnj.map((p) => p.sprite))])];
+G.SPRITE_NAMES = [...new Set(['heros', 'heros_rouge', ...Object.values(G.MAPS).flatMap((m) => m.pnj.map((p) => p.sprite))])];
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -42,7 +42,7 @@ async function boot() {
 
   G.ui.init();
   G.input.init(canvas);
-  G.input.onKey = (code) => G.ui.onKey(code);
+  G.input.onKey = (code, e) => G.ui.onKey(code, e);
   G.world.init(canvas);
 
   await loadAssets((n, total) => (hint.textContent = `Chargement… ${n}/${total}`));
@@ -61,10 +61,7 @@ async function boot() {
     document.getElementById('title-screen').remove();
     if (!hasSave) G.quests.newGame();
     G.world.load(G.state.map, G.state.x, G.state.y);
-    if (!hasSave) {
-      setTimeout(() => G.ui.toast('Nouvelle mission : ' + G.QUESTS[G.START_QUESTS[0]].titre, 'quest'), 1200);
-      G.ui.setMissionBadge(true);
-    }
+    if (!G.state.flags.intro) G.ui.openScene('intro');
   }, { once: true });
 
   // Boucle de jeu (~60 images par seconde)

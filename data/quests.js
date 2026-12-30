@@ -1,32 +1,32 @@
 // ============================================================
-//  LES MISSIONS
-//  Chaque mission a un titre, une description et des objectifs.
-//  Un objectif avec "visite: 'id_zone'" se valide tout seul
-//  quand on entre dans cette zone.
-//  Les autres objectifs se valident dans les dialogues des
-//  personnages (voir "effets" dans data/maps/*.js).
+//  LE FIL DE L'HISTOIRE
+//  G.BUTS : la quête affichée est la première dont les conditions
+//  "si" sont vraies. "lieu" sert à l'indice « Où aller » du carnet.
 // ============================================================
 window.G = window.G || {};
 
-G.QUESTS = {
-  // Mission provisoire : elle fait visiter les 8 scènes, en attendant
-  // les missions du scénario (instruments, bréviaire, banquet…).
-  decouverte: {
-    titre: 'Découvrir la cité',
-    description: "Ton seigneur est jaloux : la cité voisine est réputée pour sa musique. Il t'y envoie comme espion. Commence par repérer les lieux !",
-    objectifs: [
-      { id: 'rue', texte: 'Franchir le pont-levis et entrer dans la cité', visite: 'rue' },
-      { id: 'marche', texte: 'Trouver la place du marché', visite: 'marche' },
-      { id: 'abbaye', texte: "Trouver la place de l'abbaye", visite: 'abbaye' },
-      { id: 'eglise', texte: "Entrer dans l'église", visite: 'eglise' },
-      { id: 'entree_haute_cour', texte: "Repérer l'entrée de la haute cour", visite: 'entree_haute_cour' },
-      { id: 'haute_cour', texte: 'Entrer dans la haute cour', visite: 'haute_cour' },
-      { id: 'banquet', texte: "Monter l'escalier jusqu'à la salle du banquet", visite: 'banquet' },
-    ],
-    fin: 'Tu connais maintenant toute la cité !',
-  },
+G.BUTS = [
+  { si: ['flag:fin'], texte: 'Mission accomplie ! Promène-toi où tu veux' },
+  { si: ['objets:11'], texte: 'Rapporte tout à ton seigneur : ressors de la cité par le pont-levis', lieu: 'devant_chateau' },
+  { si: ['!flag:bertrand1', '!flag:renaud'], texte: 'Entre dans la cité', lieu: 'devant_chateau' },
+  { si: ['!flag:renaud'], texte: "Trouve quelqu'un qui se porte garant de toi", lieu: 'devant_chateau' },
+  { si: ['!flag:bertrand2'], texte: 'Retourne voir Bertrand, le garde', lieu: 'devant_chateau' },
+  { si: ['!scene:marche'], texte: 'Récupère les instruments des ménestrels', lieu: 'marche', reste: 'marche' },
+  { si: ['!flag:gaspard'], texte: 'Trouve une tenue pour le banquet', lieu: 'marche' },
+  { si: ['!scene:eglise'], texte: 'Trouve le chant des moines', lieu: 'eglise' },
+  { si: ['!flag:hugues2'], texte: 'Entre dans la haute cour', lieu: 'entree_haute_cour' },
+  { si: ['!visite:banquet'], texte: "Monte l'escalier jusqu'au banquet", lieu: 'haute_cour' },
+  { si: ['!scene:banquet'], texte: 'Récupère les instruments du banquet', lieu: 'banquet', reste: 'banquet' },
+  { si: ['!flag:troubadour'], texte: 'Écoute le poème du troubadour', lieu: 'banquet' },
+  { texte: 'Le seigneur te fait signe : va lui parler', lieu: 'banquet' },
+];
+
+// Extraits sonores des quiz. Sans fichier, le jeu joue un son provisoire.
+// Exemple : melodie: 'assets/sounds/chalemie.mp3'
+G.EXTRAITS = {
+  tak: null,     // le tambourin de Renaud
+  melodie: null, // la chalémie, chez le marchand d'étoffes
 };
 
-// Scène de départ et mission(s) données dès le début de la partie
 G.START_MAP = 'devant_chateau';
-G.START_QUESTS = ['decouverte'];
+G.OR_DEPART = 16; // 15 pièces pour la robe, 1 pour le mendiant

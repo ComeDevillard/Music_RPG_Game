@@ -20,9 +20,10 @@ G.input = {
     // (et à W/A/S/D sur un clavier QWERTY) : les deux marchent !
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT')) return;
+      const onButton = e.target && e.target.tagName === 'BUTTON'; // Espace et Entrée activent le bouton
       this.keys.add(e.code);
       if (this.onKey) this.onKey(e.code, e);
-      if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+      if (e.code.startsWith('Arrow') || (e.code === 'Space' && !onButton)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.keys.clear());

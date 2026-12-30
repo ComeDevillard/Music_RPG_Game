@@ -70,6 +70,7 @@ G.world = {
     this.player.x = x;
     this.player.y = y;
     this.player.height = size;
+    this.dress();
     this.player.path = null;
     this.player.target = null;
     this.refreshNpcs();
@@ -79,8 +80,10 @@ G.world = {
     G.state.map = mapId;
     G.state.x = x;
     G.state.y = y;
-    G.ui.setZoneName(map.nom);
+    G.ui.setZoneName(map.nom, map.nomCarte);
     G.quests.visit(mapId);
+    G.ui.updateHud();
+    G.ui.preload(map);
     G.audio.playZone(map);
     G.quests.save();
     this.updateCamera(true);
@@ -106,6 +109,7 @@ G.world = {
   // Recrée les PNJ visibles (certains apparaissent selon les missions)
   refreshNpcs() {
     const size = this.map.taillePersonnages;
+    this.hoverNpc = null;
     this.npcs = this.map.pnj
       .filter((p) => G.quests.check(p.visibleSi))
       .map((p) => {
@@ -136,11 +140,25 @@ G.world = {
     const p = this.player;
     const exit = this.map.sorties.find((s) => G.geo.inRect(p.x, p.y, s)) || null;
     if (exit && exit !== this.insideExit) {
-      if (exit.vers) this.goTo(exit);
+      const sc = exit.scene;
+      if (sc && G.quests.check(sc.si)) G.ui.openScene(sc.cle);
+      else if (exit.vers && G.quests.check(exit.si)) this.goTo(exit);
+      else if (exit.vers) this.talkTo(this.npcs.find((n) => n.data.id === exit.gardien));
       else if (exit.ferme) G.ui.toast(exit.ferme);
     }
     this.insideExit = exit;
   },
+
+  // Appelé à la fin d'un dialogue : les personnages et la tenue peuvent changer
+  afterDialog() {
+    this.refreshNpcs();
+    this.dress();
+    // On attendait devant une porte que le garde vient d'ouvrir
+    const e = this.insideExit;
+    if (e && e.gardien && G.quests.check(e.si)) this.goTo(e);
+  },
+
+  dress() { this.player.sprite = G.state.flags.gaspard ? 'heros_rouge' : 'heros'; },
 
   // ----- Écran <-> décor -----
   toWorld(sx, sy) {
@@ -263,10 +281,8 @@ G.world = {
     // Flèches au-dessus des portes où l'on peut entrer
     for (const s of this.map.sorties) if (s.porte && s.vers) this.drawDoorArrow(ctx, s);
 
-    // "!" au-dessus des PNJ qui ont une mission / une info importante
-    for (const n of this.npcs) {
-      if (G.quests.hasNews(n.data)) this.drawMarker(ctx, n);
-    }
+    // Petit médaillon au-dessus des personnages importants pour l'histoire
+    for (const n of this.npcs) if (G.quests.hasNews(n.data)) this.drawMarker(ctx, n);
     if (this.hoverNpc) this.drawName(ctx, this.hoverNpc);
   },
 
@@ -296,26 +312,34 @@ G.world = {
     ctx.restore();
   },
 
+  // Médaillon doré avec une note : même petite taille sur tous les écrans
   drawMarker(ctx, n) {
-    const y = n.y - n.height - 22 + Math.sin(n.t * 4) * 5;
+    const r = 11 / this.cam.scale; // rayon : 11 pixels à l'écran
+    const y = n.y - n.height - r * 1.7 + Math.sin(n.t * 4) * r * 0.25;
     ctx.save();
-    const g = ctx.createRadialGradient(n.x - 4, y - 5, 2, n.x, y, 16);
-    g.addColorStop(0, '#f4dc9a');
-    g.addColorStop(1, '#a8782c');
+    ctx.translate(n.x, y);
+    ctx.scale(r, r);
+    ctx.shadowColor = 'rgba(255, 215, 110, .9)';
+    ctx.shadowBlur = 10 * this.dpr;
+    const g = ctx.createRadialGradient(-0.3, -0.35, 0.1, 0, 0, 1);
+    g.addColorStop(0, '#fff0bd');
+    g.addColorStop(0.55, '#e0b453');
+    g.addColorStop(1, '#8d6420');
     ctx.fillStyle = g;
-    ctx.strokeStyle = '#4a2a12';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#22160b';
+    ctx.lineWidth = 0.16;
     ctx.beginPath();
-    ctx.arc(n.x, y, 15, 0, Math.PI * 2);
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.stroke();
-    ctx.fillStyle = '#6e1a1a';
-    ctx.font = '700 22px Cinzel, Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('!', n.x, y + 1);
+    ctx.scale(0.055, 0.055);
+    ctx.translate(-12, -12);
+    ctx.fillStyle = '#3a1408';
+    ctx.fill(this.notePath);
     ctx.restore();
   },
+  notePath: new Path2D('M9 3l11-2v14.5a3.5 3.5 0 1 1-2.5-3.3V6L11.5 7.200V18.500A3.500 3.500 0 1 1 9 15.200z'),
 
   drawName(ctx, n) {
     const text = n.data.nom;

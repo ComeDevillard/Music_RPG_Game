@@ -16,10 +16,14 @@
 //                (vers + arrivee) ou qui affichent un message (ferme).
 //                porte: true affiche une flèche au-dessus de la porte
 //                (fleche: [x, y] = position de la pointe, facultatif)
+//                si + gardien : la sortie ne s'ouvre que si les conditions
+//                sont vraies, sinon ce personnage nous parle
 //  - pnj       : les personnages non joueurs
 //                (taille: 0.7 = plus petit que les autres, pour un enfant ;
 //                fixe: true = ne se tourne pas vers le héros ;
 //                ombre: false = sans ombre au sol, pour un personnage assis)
+//                dialogues : le premier dont les conditions "si" sont vraies.
+//                cle = le texte, dans data/textes.js. quete: true = médaillon doré
 //  - taillePersonnages : hauteur des personnages en pixels du décor
 // ============================================================
 G.MAPS = G.MAPS || {};
@@ -54,8 +58,8 @@ G.MAPS.devant_chateau = {
   ],
 
   sorties: [
-    { x: 785, y: 140, w: 100, h: 60, vers: 'rue', arrivee: [833, 885], nom: 'Entrer dans la cité' },
-    { x: 700, y: 911, w: 275, h: 30, ferme: 'Ta mission commence à peine : pas question de rentrer les mains vides !', nom: 'Vers ta cité' },
+    { x: 785, y: 140, w: 100, h: 60, vers: 'rue', arrivee: [833, 885], nom: 'Entrer dans la cité', si: ['flag:bertrand2'], gardien: 'bertrand' },
+    { x: 700, y: 911, w: 275, h: 30, ferme: 'Ta mission commence à peine : pas question de rentrer les mains vides !', nom: 'Vers ta cité', scene: { si: ['objets:11'], cle: 'fin' } },
   ],
 
   pnj: [
@@ -63,24 +67,27 @@ G.MAPS.devant_chateau = {
       id: 'bertrand', nom: 'Bertrand', role: 'Garde de la porte', sprite: 'chevalier_lion',
       x: 1030, y: 580, flip: true,
       dialogues: [
-        {
-          texte: [
-            'Halte-là, voyageur ! Oh… tu as une bonne tête, toi.',
-            'Passe le pont-levis et suis la rue : le marché est sur ta gauche, la haute cour tout au bout.',
-          ],
-        },
+        { si: ['objets:11'], cle: 'fin', quete: true },
+        { si: ['flag:bertrand2'], cle: 'bertrandManque' },
+        { si: ['flag:renaud'], cle: 'bertrand2', quete: true },
+        { si: ['flag:bertrand1'], cle: 'bertrandAttend' },
+        { cle: 'bertrand1', quete: true },
       ],
     },
     {
       id: 'thibaud', nom: "Thibaud", role: "Garde de la porte", sprite: 'garde_lion',
       x: 640, y: 580,
       dialogues: [
-        {
-          texte: [
-            "Rouge et or, le lion dressé : ce sont les couleurs de notre seigneur.",
-            "Chez nous, on entend la musique jusque sur les remparts !",
-          ],
-        },
+        { cle: 'thibaud' },
+      ],
+    },
+    {
+      id: 'renaud', nom: 'Renaud', role: 'Joueur de tambourin', sprite: 'tambourin_cape',
+      x: 450, y: 690, musicien: true,
+      dialogues: [
+        { si: ['flag:renaud'], cle: 'renaudApres' },
+        { si: ['flag:bertrand1'], cle: 'renaud', quete: true },
+        { cle: 'renaud' },
       ],
     },
   ],

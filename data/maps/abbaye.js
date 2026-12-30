@@ -42,26 +42,22 @@ G.MAPS.abbaye = {
       id: 'aldo', nom: 'Aldo', role: 'Habitant', sprite: 'artisan_bordeaux',
       x: 980, y: 540, flip: true,
       dialogues: [
-        { texte: ["Tu es devant l'abbaye, un lieu de prière où vivent les moines.", "L'église est ouverte, juste là, à gauche. Entre sans faire de bruit !"] },
+        { cle: 'aldo' },
       ],
     },
     {
       id: 'mathurin', nom: 'Le vieux Mathurin', role: 'Mendiant', sprite: 'vieil_homme',
       x: 470, y: 690,
       dialogues: [
-        { texte: ['Par pitié, ayez quelque charité pour un pauvre pèlerin. Une humble pièce pour remplir mon escarcelle, et que le Bon Dieu vous le rende au centuple !'] },
+        { si: ['flag:mathurin'], cle: 'mathurinApres' },
+        { cle: 'mathurin', quete: true },
       ],
     },
     {
       id: 'ancelin', nom: "Ancelin", role: "Pèlerin", sprite: 'vieil_homme_baton',
       x: 1130, y: 640, flip: true,
       dialogues: [
-        {
-          texte: [
-            "J'ai marché de longs jours pour prier dans cette église.",
-            "À l'intérieur, le chant des moines fait oublier la fatigue.",
-          ],
-        },
+        { cle: 'ancelin' },
       ],
     },
   ],

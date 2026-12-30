@@ -83,7 +83,9 @@ html, body {
   letter-spacing: 1.5px;
   text-shadow: 0 1px 2px #000;
   pointer-events: none;
+  max-width: min(360px, calc(100vw - 330px));
 }
+#objectif { margin-top: 3px; font: 16px/1.2 var(--text); letter-spacing: 0; color: #e9d9b3; }
 
 /* ===== Pictos (médaillons de fer cerclés de laiton) ===== */
 #hud-buttons {
@@ -92,7 +94,7 @@ html, body {
   right: calc(10px + var(--safe-right));
   display: flex;
   gap: 10px;
-  z-index: 35; /* reste cliquable quand une fenêtre est ouverte */
+  z-index: 35;
 }
 
 .hud-btn {
@@ -117,24 +119,24 @@ html, body {
 .hud-btn:active { transform: scale(.95); }
 .hud-btn:focus-visible { outline: 2px solid var(--brass-light); outline-offset: 3px; }
 
-/* sceau de cire « ! » */
-.badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #b23a3a, var(--wine) 60%, #3d0c0c);
-  color: #f6dede;
-  font-family: var(--title);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 22px;
-  text-align: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .6);
-  animation: pulse 1.4s infinite;
+/* Bouton du carnet, avec le compteur */
+#btn-carnet {
+  height: 56px;
+  padding: 0 16px 0 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 28px;
+  border: 3px solid var(--brass);
+  background: linear-gradient(#4a3119, var(--wood-dark));
+  color: #f1e4c4;
+  font: 700 17px var(--title);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px #2a1b0d, 0 5px 10px rgba(0, 0, 0, .55);
 }
+#btn-carnet svg { width: 25px; color: var(--brass-light); }
+#btn-carnet:focus-visible { outline: 2px solid var(--brass-light); outline-offset: 3px; }
 @keyframes pulse { 50% { transform: scale(1.15); } }
 
 /* ===== Joystick (bouclier de fer) ===== */
@@ -219,48 +221,122 @@ html, body {
 }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } }
 
-/* ===== Dialogue ===== */
+/* ===== Dialogue en plein écran ===== */
 #dialog {
   position: fixed;
-  left: 50%;
-  bottom: calc(16px + var(--safe-bottom));
-  transform: translateX(-50%);
-  width: min(94vw, 760px);
-  min-height: 140px;
-  display: flex;
-  gap: 14px;
-  padding: 14px;
-  cursor: pointer;
-  z-index: 20;
-}
-#dialog-portrait {
-  flex: 0 0 100px;
-  height: 112px;
-  border-radius: 3px;
-  background: radial-gradient(circle at 50% 35%, #6b5436, #2a1b0d);
-  border: 3px solid var(--wood);
-  box-shadow: 0 0 0 1px var(--brass), inset 0 0 12px rgba(0, 0, 0, .7);
+  inset: 0;
+  z-index: 38;
   overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 42% minmax(0, 1fr);
+  background: #0d0703;
+  touch-action: manipulation;
+}
+#dialog-fond { position: absolute; inset: -20px; background: center / cover; filter: blur(9px) brightness(.42); }
+#dialog-portrait { position: relative; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+#dialog-portrait img { height: 94%; filter: drop-shadow(0 0 30px rgba(0, 0, 0, .7)); }
+#dialog-body {
   position: relative;
+  align-self: center;
+  max-height: 92vh;
+  overflow: auto;
+  touch-action: pan-y;
+  margin-right: calc(3vw + var(--safe-right));
+  padding: clamp(18px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
-#dialog-portrait img {
+#dialog-body h2 { margin: 0; font: 700 clamp(20px, 2.6vw, 30px)/1.1 var(--title); color: var(--wine); }
+#dialog-body h2 small { display: block; margin-top: 4px; font: italic 17px var(--text); color: var(--ink-soft); }
+.dit { margin: 0; font-size: clamp(21px, 2.3vw, 30px); line-height: 1.32; white-space: pre-line; }
+.go {
+  align-self: flex-end;
+  min-height: 50px;
+  padding: 8px 26px;
+  border-radius: 4px;
+  border: 1px solid var(--brass);
+  background: linear-gradient(#8a2626, #4a0e0e);
+  color: #f6e6c8;
+  font: 700 18px var(--title);
+  cursor: pointer;
+}
+.go:hover { filter: brightness(1.15); }
+#dialog button:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+.ecouter {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 24px;
+  border: 2px solid var(--wood);
+  background: #fff6dc;
+  color: var(--ink);
+  font: 18px var(--text);
+  cursor: pointer;
+}
+.reponses { display: grid; gap: 10px; }
+.reponses button {
+  min-height: 52px;
+  padding: 10px 18px;
+  text-align: left;
+  border: 2px solid var(--wood);
+  border-radius: 5px;
+  background: #fff6dc;
+  color: var(--ink);
+  font: 20px/1.2 var(--text);
+  cursor: pointer;
+}
+.reponses button:hover { border-color: var(--wine); background: #fff; }
+.reponses.images { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reponses.images button { display: flex; flex-direction: column; align-items: center; padding: 0 0 10px; overflow: hidden; text-align: center; }
+.reponses.images span { padding: 10px 4px 0; }
+.reponses img, .objet img, .fiche img, .trouvaille { aspect-ratio: 1; object-fit: cover; background: radial-gradient(circle, #c0a068, #4b3218); }
+.reponses img { width: 100%; }
+.trouvaille { align-self: center; width: min(100%, 38vh, 320px); border: 4px solid var(--wood); border-radius: 6px; box-shadow: 0 0 0 2px var(--brass-light), 0 0 40px rgba(255, 217, 112, .6); }
+#dialog-close {
   position: absolute;
-  left: 50%;
-  top: 4px;
-  height: 300%;
-  transform: translateX(-50%);
-}
-#dialog-body { flex: 1; display: flex; flex-direction: column; }
-#dialog-name {
-  font-family: var(--title);
-  font-weight: 700;
-  color: var(--wine);
+  top: calc(12px + var(--safe-top));
+  right: calc(12px + var(--safe-right));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  background: rgba(27, 26, 25, .85);
+  color: var(--brass-light);
   font-size: 17px;
-  letter-spacing: .5px;
-  margin-bottom: 4px;
+  cursor: pointer;
 }
-#dialog-text { flex: 1; font-size: 19px; line-height: 1.35; }
-#dialog-next { align-self: flex-end; font-size: 14px; font-style: italic; color: var(--ink-soft); margin-top: 6px; }
+
+/* Téléphone à la verticale : portrait en haut, texte en bas */
+@media (orientation: portrait) and (max-width: 760px) {
+  #dialog { grid-template: 42% minmax(0, 1fr) / 100%; }
+  #dialog.compact { grid-template-rows: 27% minmax(0, 1fr); }
+  #dialog-portrait { align-items: flex-start; padding-top: calc(14px + var(--safe-top)); }
+  #dialog-portrait img { height: auto; width: min(74vw, 46vh); }
+  #dialog-body { align-self: stretch; max-height: none; margin: 0 10px calc(12px + var(--safe-bottom)); gap: 14px; }
+  #dialog-body .go { margin-top: auto; align-self: stretch; }
+  .dit { font-size: 20px; }
+  .reponses button { font-size: 18px; }
+  .reponses.images button { font-size: 16px; }
+}
+
+/* Téléphone à l'horizontale : tout doit tenir dans une faible hauteur */
+@media (orientation: landscape) and (max-height: 520px) {
+  #dialog { grid-template-columns: 34% minmax(0, 1fr); }
+  #dialog-portrait { padding-left: var(--safe-left); }
+  #dialog-body { max-height: calc(100vh - 16px); padding: 12px 18px; gap: 9px; margin-right: calc(60px + var(--safe-right)); }
+  #dialog-body h2 { font-size: 18px; }
+  #dialog-body h2 small { display: inline; margin-left: 10px; font-size: 15px; }
+  .dit { font-size: 19px; line-height: 1.25; }
+  .go { min-height: 44px; padding: 6px 22px; font-size: 16px; }
+  .ecouter { min-height: 40px; padding: 4px 16px; font-size: 16px; }
+  .reponses { gap: 7px; }
+  .reponses button { min-height: 42px; padding: 6px 14px; font-size: 17px; }
+  .reponses.images { grid-template-columns: repeat(3, minmax(0, 116px)); }
+  .reponses.images button { padding: 0 0 6px; font-size: 16px; }
+  .reponses.images span { padding-top: 5px; }
+  .trouvaille { width: 42vh; }
+}
 
 /* ===== Fenêtres ===== */
 #panel-backdrop {
@@ -270,7 +346,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 30;
+  z-index: 36;
 }
 #panel {
   position: relative;
@@ -314,37 +390,26 @@ html, body {
 .quest {
   padding: 10px 14px;
   margin-bottom: 12px;
-  border-left: 3px solid var(--wine);
+  border-radius: 4px;
   background: rgba(255, 248, 225, .35);
 }
 .quest h3 { margin: 0 0 4px; font-family: var(--title); font-size: 17px; color: var(--wine); }
 .quest p { margin: 0 0 6px; font-size: 16px; font-style: italic; color: var(--ink-soft); }
-.quest ul { margin: 0; padding: 0; list-style: none; }
-.quest li { font-size: 16px; margin: 4px 0; display: flex; gap: 8px; align-items: baseline; }
-.quest .check {
-  flex: 0 0 16px;
-  height: 16px;
-  border: 1.5px solid var(--ink-soft);
-  border-radius: 2px;
-  font-size: 13px;
-  line-height: 13px;
-  text-align: center;
-  color: var(--wine);
-}
-.quest li.done { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(110, 26, 26, .5); }
-.quest.finished { opacity: .7; }
-.seal {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 8px;
-  border-radius: 10px;
-  background: var(--wine);
-  color: #f6dede;
-  font-size: 11px;
-  letter-spacing: 1px;
-  vertical-align: middle;
-}
-.empty { opacity: .7; font-style: italic; }
+.quest p { font-size: 18px; font-style: normal; color: var(--ink); }
+.quest small { font-size: 16px; color: var(--ink-soft); }
+#panel.large { width: min(94vw, 860px); }
+.lieu { margin: 16px 0 8px; font: 700 17px var(--title); color: var(--wood); }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.objet { padding: 0 0 8px; border: 2px solid var(--wood); border-radius: 5px; background: #fff6dc; color: var(--ink); font: 16px/1.15 var(--text); text-align: center; overflow: hidden; }
+button.objet { cursor: pointer; }
+button.objet:focus-visible { outline: 3px solid var(--wine); }
+.objet img { display: block; width: 100%; margin-bottom: 7px; }
+.objet.inconnu { background: #b59f73; }
+.objet.inconnu img { background: none; filter: brightness(0) opacity(.55); }
+.fiche { display: flex; gap: 16px; align-items: center; padding: 12px; border-radius: 4px; background: #fff6dc; font-size: 18px; }
+.fiche img { width: 110px; border-radius: 4px; }
+.fiche p { margin: 4px 0 0; }
+.sac { margin: 0; font-size: 17px; }
 
 .setting { margin: 16px 0; font-size: 17px; }
 .setting label { display: flex; align-items: center; gap: 10px; }
@@ -430,14 +495,52 @@ html, body {
 }
 #fade.on { opacity: 1; }
 
+/* ===== Conseil : tourner le téléphone ===== */
+#paysage { display: none; }
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  #paysage {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 28px;
+    text-align: center;
+    background: rgba(13, 7, 3, .94);
+    color: #f1e4c4;
+  }
+}
+#paysage svg { width: 170px; }
+#paysage .tel { transform-origin: 60px 45px; animation: tourne 2.6s ease-in-out infinite; }
+#paysage h2 { margin: 0; font: 700 25px var(--title); color: var(--brass-light); }
+#paysage p { margin: 0 0 8px; max-width: 330px; font-size: 19px; line-height: 1.35; }
+#paysage .btn { min-height: 46px; }
+@keyframes tourne { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
 @media (max-width: 600px) {
   .hud-btn { width: 48px; height: 48px; padding: 9px; }
+  #btn-carnet { height: 48px; font-size: 15px; }
   #hud-buttons { gap: 8px; }
-  .hud-label { font-size: 12px; top: calc(72px + var(--safe-top)); }
-  #dialog-portrait { flex-basis: 74px; height: 90px; }
-  #dialog-text { font-size: 17px; }
+  .hud-label { font-size: 12px; top: calc(68px + var(--safe-top)); max-width: calc(100vw - 28px); }
+  #zone-banner { width: 100vw; padding: 12px 20px; white-space: normal; text-align: center; }
+  #toasts { top: calc(140px + var(--safe-top)); }
+}
+
+/* Téléphone à l'horizontale : interface plus discrète */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hud-btn { width: 44px; height: 44px; padding: 8px; }
+  #btn-carnet { height: 44px; font-size: 15px; }
+  .hud-label { font-size: 12px; padding: 5px 12px; }
+  #zone-banner { font-size: 24px; padding: 8px 50px; }
+  #objectif { font-size: 15px; }
+  #joystick { width: 108px; height: 108px; left: calc(18px + var(--safe-left)); bottom: calc(16px + var(--safe-bottom)); }
+  #panel { max-height: 94vh; padding: 14px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .badge, .map-svg .you { animation: none; }
+  .map-svg .you { animation: none; }
+  #paysage .tel { animation: none; transform: rotate(-90deg); }
 }

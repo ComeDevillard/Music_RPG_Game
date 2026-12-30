@@ -1,5 +1,5 @@
 // ============================================================
-//  L'interface : messages, dialogues, fenêtres (missions,
+//  L'interface : messages, dialogues, fenêtres (carnet,
 //  carte, paramètres)
 // ============================================================
 window.G = window.G || {};
@@ -20,14 +20,28 @@ G.ui = {
   init() {
     try { Object.assign(G.settings, JSON.parse(localStorage.getItem(this.SETTINGS_KEY)) || {}); } catch (e) { /* rien */ }
 
-    this.$('btn-missions').onclick = () => this.toggle('missions');
+    this.$('btn-carnet').onclick = () => this.toggle('carnet');
     this.$('btn-map').onclick = () => this.toggle('map');
     this.$('btn-settings').onclick = () => this.toggle('settings');
     this.$('panel-close').onclick = () => this.closePanel();
     this.$('panel-backdrop').addEventListener('pointerdown', (e) => {
       if (e.target.id === 'panel-backdrop') this.closePanel();
     });
-    this.$('dialog').addEventListener('pointerdown', (e) => { e.stopPropagation(); this.advanceDialog(); });
+    this.$('dialog-close').onclick = () => this.closeDialog();
+    this.$('dialog-body').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || !this.dialogState) return;
+      if (b.dataset.reponse) this.answer(+b.dataset.reponse);
+      else if (b.dataset.action === 'suivant') this.nextStep();
+      else if (b.dataset.action === 'encore') this.showStep();
+      else if (b.dataset.action === 'quitter') this.closeDialog();
+      else if (b.dataset.action === 'son') G.audio.jouerExtrait(this.step.son);
+    });
+    this.$('panel-content').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-objet]');
+      if (b) { this.renderCarnet(b.dataset.objet); this.$('panel').scrollTop = 0; }
+    });
+    this.$('btn-vertical').onclick = () => this.$('paysage').remove();
   },
 
   saveSettings() {
@@ -38,11 +52,18 @@ G.ui = {
   get busy() { return !!(this.dialogState || this.panelOpen); },
 
   // ----- Raccourcis clavier -----
-  onKey(code) {
-    if (this.dialogState && (code === 'Space' || code === 'Enter' || code === 'KeyE')) return this.advanceDialog();
-    if (code === 'Escape') { if (this.dialogState) this.closeDialog(); else this.closePanel(); return; }
-    if (this.dialogState) return;
-    if (code === 'KeyM') this.toggle('missions');
+  onKey(code, e) {
+    if (this.dialogState) {
+      if (code === 'Escape') { if (this.canQuit) this.closeDialog(); return; }
+      // Si un bouton est sélectionné, le navigateur s'en occupe déjà
+      if ((code === 'Space' || code === 'Enter' || code === 'KeyE') && !(e.target.tagName === 'BUTTON' && code !== 'KeyE') && !e.repeat) {
+        const go = this.$('dialog-body').querySelector('.go');
+        if (go) { e.preventDefault(); go.click(); }
+      }
+      return;
+    }
+    if (code === 'Escape') return this.closePanel();
+    if (code === 'KeyM') this.toggle('carnet');
     if (code === 'KeyC') this.toggle('map');
     if (code === 'KeyP') this.toggle('settings');
   },
@@ -56,8 +77,8 @@ G.ui = {
     setTimeout(() => el.remove(), kind === 'quest' ? 4500 : 3000);
   },
 
-  setZoneName(name) {
-    this.$('zone-label').textContent = name;
+  setZoneName(name, court) {
+    this.$('zone-label').textContent = court || name;
     const b = this.$('zone-banner');
     b.textContent = name;
     b.classList.add('show');
@@ -65,70 +86,117 @@ G.ui = {
     this.bannerTimer = setTimeout(() => b.classList.remove('show'), 1800);
   },
 
-  setMissionBadge(on) {
-    this.$('missions-badge').classList.toggle('hidden', !on);
+  // Quête en cours et compteur
+  updateHud() {
+    this.$('objectif').textContent = G.quests.but().texte;
+    this.$('compteur').textContent = G.state.objets.length + ' / ' + G.quests.total;
   },
 
-  // ----- Dialogues -----
+  // Charge les grands portraits de la scène avant qu'on en ait besoin
+  preload(map) {
+    for (const p of map.pnj) new Image().src = 'assets/portraits/' + p.sprite + '.webp';
+  },
+
+  // ----- Dialogues en plein écran -----
   openDialog(npc) {
     const d = G.quests.pickDialogue(npc.data);
-    if (!d) return;
-    this.dialogState = { npc, d, line: 0 };
-    this.$('dialog-name').textContent = npc.data.nom + (npc.data.role ? ' — ' + npc.data.role : '');
-    this.$('dialog-portrait').querySelector('img').src = 'assets/sprites/' + npc.data.sprite + '.png';
+    if (d) this.openScene(d.cle);
+  },
+
+  // Joue un dialogue de data/textes.js
+  openScene(cle) {
+    const [nom, role, portrait, etapes] = G.TEXTES[cle];
+    this.closePanel();
+    this.dialogState = { cle, nom, role, etapes, i: 0 };
+    this.$('dialog-portrait').firstElementChild.src = 'assets/portraits/' + portrait + '.webp';
+    this.$('dialog-fond').style.backgroundImage = `url(${G.MAPS[G.state.map].fond})`;
+    // On ne peut pas esquiver l'introduction ni la colère du seigneur
+    this.canQuit = cle !== 'intro' && cle !== 'fin' && !etapes.some((e) => e.aller);
+    this.$('dialog-close').classList.toggle('hidden', !this.canQuit);
     this.$('dialog').classList.remove('hidden');
-    this.showLine();
+    this.showStep();
   },
 
-  showLine() {
-    const st = this.dialogState;
-    const full = st.d.texte[st.line];
-    const el = this.$('dialog-text');
-    // Effet "machine à écrire"
-    clearInterval(this.typeTimer);
-    st.typing = true;
-    let n = 0;
-    el.textContent = '';
-    this.typeTimer = setInterval(() => {
-      n += 2;
-      el.textContent = full.slice(0, n);
-      if (n >= full.length) { clearInterval(this.typeTimer); st.typing = false; }
-    }, 20);
-    this.$('dialog-next').textContent = st.line < st.d.texte.length - 1 ? 'Continuer ▸' : 'Fermer ✕';
+  get step() { return this.dialogState.etapes[this.dialogState.i]; },
+
+  nextStep() { this.dialogState.i++; this.showStep(); },
+
+  bouton(texte, action) { return `<button class="go" data-action="${action}">${texte}</button>`; },
+
+  // Écrit le contenu du parchemin. compact = plus de place pour le texte sur téléphone
+  fill(html, compact) {
+    const st = this.dialogState, body = this.$('dialog-body');
+    G.audio.stopExtrait();
+    this.$('dialog').classList.toggle('compact', !!compact);
+    body.innerHTML = `<h2>${this.escape(st.nom)}<small>${this.escape(st.role)}</small></h2>${html}`;
+    body.scrollTop = 0;
+    const go = body.querySelector('.go');
+    if (go) go.focus({ preventScroll: true });
   },
 
-  advanceDialog() {
-    const st = this.dialogState;
-    if (!st) return;
-    if (st.typing) {
-      clearInterval(this.typeTimer);
-      st.typing = false;
-      this.$('dialog-text').textContent = st.d.texte[st.line];
-      return;
+  showStep() {
+    const st = this.dialogState, e = this.step, p = (t) => `<p class="dit">${this.escape(t)}</p>`;
+    if (e === undefined) return this.closeDialog(true);
+    if (typeof e === 'string') {
+      const suite = st.etapes.slice(st.i + 1).some((x) => !x.paye && !x.aller);
+      return this.fill(p(e) + this.bouton(suite ? 'Suivant' : 'Terminer', 'suivant'));
     }
-    st.line++;
-    if (st.line >= st.d.texte.length) this.closeDialog(true);
-    else this.showLine();
+    if (e.quiz) {
+      const img = e.choix[0][3];
+      return this.fill(p(e.quiz)
+        + (e.son ? '<button class="ecouter" data-action="son">Écouter l\'instrument</button>' : '')
+        + `<div class="reponses ${img ? 'images' : ''}">` + e.choix.map(([texte, , , im], i) =>
+          `<button data-reponse="${i}">${im ? `<img src="assets/objets/${im}.webp" alt="">` : ''}<span>${this.escape(texte)}</span></button>`).join('') + '</div>', true);
+    }
+    if (e.gain) {
+      if (G.quests.a(e.gain)) return this.nextStep(); // déjà dans le carnet
+      G.quests.gagne(e.gain);
+      this.updateHud();
+      return this.fill(`<img class="trouvaille" src="assets/objets/${e.gain}.webp" alt=""><p class="dit"><b>${this.escape(G.OBJETS[e.gain][0])}</b> rejoint ton carnet !</p>` + this.bouton('Continuer', 'suivant'), true);
+    }
+    if (e.donne) {
+      return this.fill((e.image ? `<img class="trouvaille" src="assets/objets/${e.image}.webp" alt="">` : '') + p('Tu reçois ' + e.donne + ' !') + this.bouton('Continuer', 'suivant'), !!e.image);
+    }
+    if (e.fin) return this.fill(p(e.fin) + this.bouton('Continuer à explorer', 'suivant'));
+    if (e.paye) {
+      G.state.or -= e.paye;
+      this.toast(`Tu donnes ${e.paye} pièce${e.paye > 1 ? 's' : ''} d'or`);
+    }
+    if (e.aller) st.apres = e;
+    this.nextStep();
+  },
+
+  answer(i) {
+    const [, juste, reaction] = this.step.choix[i];
+    const [texte, action] = juste === 1 ? ['Suivant', 'suivant'] : juste === 2 ? ['Terminer', 'quitter'] : ['Réessayer', 'encore'];
+    this.fill(`<p class="dit">${this.escape(reaction)}</p>` + this.bouton(texte, action));
   },
 
   closeDialog(finished) {
     const st = this.dialogState;
-    clearInterval(this.typeTimer);
+    if (!st) return;
+    G.audio.stopExtrait();
     this.dialogState = null;
     this.$('dialog').classList.add('hidden');
-    if (finished && st) {
-      G.quests.apply(st.d.effets);
-      G.world.refreshNpcs();
+    if (document.activeElement) document.activeElement.blur();
+    if (finished) G.state.flags[st.cle] = true;
+    G.quests.save();
+    this.updateHud();
+    G.world.afterDialog();
+    if (st.apres) {
+      G.world.goTo({ vers: st.apres.aller, arrivee: st.apres.arrivee });
+      setTimeout(() => this.toast(st.apres.message, 'quest'), 2000);
     }
   },
 
   // ----- Fenêtres -----
   toggle(name) {
-    if (this.dialogState) return;
+    if (this.dialogState || !G.world.map) return;
     if (this.panelOpen === name) return this.closePanel();
     this.panelOpen = name;
     this.$('panel-backdrop').classList.remove('hidden');
-    if (name === 'missions') { this.renderMissions(); this.setMissionBadge(false); }
+    this.$('panel').classList.toggle('large', name === 'carnet');
+    if (name === 'carnet') this.renderCarnet();
     if (name === 'map') this.renderMap();
     if (name === 'settings') this.renderSettings();
   },
@@ -144,26 +212,36 @@ G.ui = {
   },
 
   escape(s) {
-    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // espaces insécables devant ! ? : ; » et après «, pour ne pas couper la ligne là
+    s = String(s).replace(/ (?=[!?:;»])/g, '\u00a0').replace(/« /g, '«\u00a0');
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   },
 
-  renderMissions() {
-    const ids = Object.keys(G.state.quests);
-    // Missions en cours d'abord
-    ids.sort((a, b) => (G.quests.isFinished(a) ? 1 : 0) - (G.quests.isFinished(b) ? 1 : 0));
-    let html = '';
-    for (const id of ids) {
-      const q = G.QUESTS[id], st = G.state.quests[id];
-      const done = st.statut === 'finie';
-      html += `<div class="quest ${done ? 'finished' : ''}"><h3>${this.escape(q.titre)}${done ? ' <span class="seal">Accomplie</span>' : ''}</h3>`;
-      html += `<p>${this.escape(done ? q.fin : q.description)}</p><ul>`;
-      for (const o of q.objectifs) {
-        const ok = st.faits[o.id];
-        html += `<li class="${ok ? 'done' : ''}"><span class="check">${ok ? '✔' : ''}</span>${this.escape(o.texte)}</li>`;
-      }
-      html += '</ul></div>';
+  // Le carnet : quête en cours, éléments trouvés, et où chercher les autres
+  renderCarnet(detail) {
+    const but = G.quests.but(), n = G.state.objets.length, f = G.state.flags;
+    let html = `<div class="quest"><h3>Quête en cours</h3><p>${this.escape(but.texte)}</p>`
+      + (but.lieu ? `<small>Où aller : ${this.escape(G.MAPS[but.lieu].nom)}</small>` : '') + '</div>';
+    if (detail) {
+      const [nom, , fiche] = G.OBJETS[detail];
+      html += `<div class="fiche"><img src="assets/objets/${detail}.webp" alt=""><div><b>${this.escape(nom)}</b><p>${this.escape(fiche)}</p></div></div>`;
     }
-    this.setPanel('Missions', html || '<p class="empty">Aucune mission pour le moment.</p>');
+    for (const lieu of new Set(Object.values(G.OBJETS).map((o) => o[1]))) {
+      html += `<h3 class="lieu">${this.escape(G.MAPS[lieu].nom)}</h3><div class="grille">`;
+      for (const [id, o] of Object.entries(G.OBJETS)) {
+        if (o[1] !== lieu) continue;
+        const img = `<img src="assets/objets/${id}.webp" alt="">`;
+        html += G.quests.a(id)
+          ? `<button class="objet" data-objet="${id}">${img}${this.escape(o[0])}</button>`
+          : `<div class="objet inconnu">${img}À trouver ici</div>`;
+      }
+      html += '</div>';
+    }
+    const sac = [`${G.state.or} pièce${G.state.or > 1 ? 's' : ''} d'or`];
+    if (f.bertrand2) sac.push('insigne de ménestrel');
+    if (f.gaspard) sac.push('robe de soie rouge');
+    html += `<h3 class="lieu">Dans ta besace</h3><p class="sac">${sac.join(', ')}</p>`;
+    this.setPanel(`Carnet : ${n} / ${G.quests.total}`, html);
   },
 
   // Carte de la cité : chaque scène donne sa case dans "carte: [colonne, ligne]"

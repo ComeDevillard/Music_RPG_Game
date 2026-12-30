@@ -6,7 +6,7 @@ La musique et l'ambiance changent selon la scène.
 ## Jouer
 
 - **Sur ordinateur** : ouvre `index.html` dans ton navigateur (double-clic), ou va sur la page GitHub Pages (voir plus bas).
-- **Sur smartphone** : active GitHub Pages, puis ouvre le lien sur ton téléphone. Tourner le téléphone à l'horizontale donne une vue plus large.
+- **Sur smartphone** : active GitHub Pages, puis ouvre le lien sur ton téléphone. Le jeu conseille de tourner le téléphone à l'horizontale.
 
 ### Commandes
 
@@ -14,8 +14,8 @@ La musique et l'ambiance changent selon la scène.
 | --- | --- | --- |
 | Se déplacer | **Z Q S D** ou les flèches, ou clic sur le sol | Joystick en bas à gauche, ou toucher le sol |
 | Parler à un personnage | Clic sur le personnage | Toucher le personnage |
-| Passer le dialogue | Clic, Espace ou Entrée | Toucher la bulle |
-| Missions / Carte / Paramètres | Pictos en haut à droite (ou M / C / P) | Pictos en haut à droite |
+| Avancer dans le dialogue | Bouton « Suivant », Espace ou Entrée | Bouton « Suivant » |
+| Carnet / Carte / Paramètres | Pictos en haut à droite (ou M / C / P) | Pictos en haut à droite |
 
 Marcher sur un bord de l'écran, sur un chemin, emmène dans la scène suivante. Une flèche dorée signale les portes où l'on peut entrer (église, logis seigneurial).
 
@@ -32,6 +32,18 @@ Dans l'église --- Place de l'abbaye --- Entrée de la haute cour
                                                  |
                                          Devant le château (départ)
 ```
+
+## L'histoire
+
+Une espionne se fait passer pour une musicienne et doit rapporter 11 éléments : 9 instruments, un chant et un poème. Un petit médaillon doré flotte au-dessus des personnages importants. Le carnet montre la quête en cours, ce qui est trouvé et où chercher le reste.
+
+### Modifier les textes
+
+Toutes les répliques sont dans `data/textes.js`, avec un mode d'emploi en haut du fichier. L'ordre des quêtes est dans `data/quests.js`. Dans `data/maps/*.js`, chaque personnage indique quel texte il dit (`cle`) et à quelles conditions (`si`).
+
+### Ajouter les extraits sonores des quiz
+
+Dépose un MP3 dans `assets/sounds/`, puis indique son chemin dans `G.EXTRAITS` (`data/quests.js`). Sans fichier, le jeu joue un son provisoire.
 
 ## Mettre le jeu en ligne avec GitHub Pages (gratuit)
 
@@ -66,18 +78,21 @@ src/engine/           outils : géométrie, recherche de chemin, clavier/joystic
 src/player.js         le héros et les personnages
 src/scenes/world.js   affichage d'une zone, caméra, collisions, sorties
 src/audio.js          musique par zone (MP3 + musique de remplacement)
-src/quests.js         missions, conditions, sauvegarde
-src/ui.js             dialogues, fenêtres missions / carte / paramètres
+src/quests.js         avancée dans l'histoire, conditions, sauvegarde
+src/ui.js             dialogues plein écran, carnet, carte, paramètres
+data/textes.js        toutes les répliques et les fiches du carnet
 data/maps/*.js        un fichier par zone : décor, zones bloquantes, sorties, personnages
-data/quests.js        la liste des missions
+data/quests.js        l'ordre des quêtes, les extraits sonores
 assets/backgrounds/   les décors
-assets/sprites/       les personnages découpés (heros.png = planche animée 3 x 5)
+assets/sprites/       les personnages découpés (heros.png et heros_rouge.png = planches animées 3 x 5)
+assets/portraits/     les grands portraits des dialogues (même nom que le sprite)
+assets/objets/        les images du carnet et des quiz
 assets/music/         tes musiques
 ```
 
 ## Le héros animé
 
-`assets/sprites/heros.png` contient 5 lignes (face, profil gauche, 3/4 bas-gauche, 3/4 haut-gauche, dos) et 3 colonnes (immobile, pied droit devant, pied gauche devant). Pour aller vers la droite, le jeu retourne l'image.
+`assets/sprites/heros.png` (robe verte) et `heros_rouge.png` (robe de soie, après l'achat au marché) contiennent chacune 5 lignes (face, profil gauche, 3/4 bas-gauche, 3/4 haut-gauche, dos) et 3 colonnes (immobile, pied droit devant, pied gauche devant). Pour aller vers la droite, le jeu retourne l'image.
 
 ## Crédits
 

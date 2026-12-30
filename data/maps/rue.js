@@ -59,47 +59,35 @@ G.MAPS.rue = {
       id: 'colin', nom: 'Colin', role: 'Apprenti charpentier', sprite: 'apprenti',
       x: 1190, y: 640, flip: true,
       dialogues: [
-        { texte: ["Mon maître dit qu'un bon charpentier doit avoir le rythme, comme un musicien : toc, toc, toc !"] },
+        { cle: 'colin' },
       ],
     },
     {
       id: 'jeanne', nom: 'Jeanne', role: 'Habitante', sprite: 'habitante_panier',
       x: 420, y: 430,
       dialogues: [
-        { texte: ['Je reviens du marché, juste à gauche. Les ménestrels y jouent si bien que tout le monde danse la farandole !'] },
+        { cle: 'jeanne' },
       ],
     },
     {
       id: 'perrin', nom: "Perrin", role: "Apprenti", sprite: 'apprenti_buches',
       x: 640, y: 540,
       dialogues: [
-        {
-          texte: [
-            "Attention, chaud devant ! Enfin… pas encore : je porte les bûches pour les cheminées du château.",
-          ],
-        },
+        { cle: 'perrin' },
       ],
     },
     {
       id: 'margot', nom: "Margot", role: "Paysanne", sprite: 'paysanne_cruche',
       x: 915, y: 300, flip: true,
       dialogues: [
-        {
-          texte: [
-            "De l'eau bien fraîche pour les musiciens ! Souffler dans une cornemuse, ça donne soif.",
-          ],
-        },
+        { cle: 'margot' },
       ],
     },
     {
       id: 'lison', nom: "Lison", role: "Fillette", sprite: 'fillette',
       x: 1090, y: 620, taille: 0.72, flip: true,
       dialogues: [
-        {
-          texte: [
-            "Ma poupée s'appelle Rotta, comme la danse du marché !",
-          ],
-        },
+        { cle: 'lison' },
       ],
     },
   ],

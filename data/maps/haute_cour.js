@@ -56,7 +56,15 @@ G.MAPS.haute_cour = {
       id: 'ewen', nom: 'Ewen', role: 'Sonneur du château', sprite: 'cornemuse_plume',
       x: 1080, y: 560, musicien: true, flip: true,
       dialogues: [
-        { texte: ["Quand le seigneur rentre de voyage, c'est moi qui l'annonce à la cornemuse !", "Le banquet ? Monte l'escalier du logis, la porte est ouverte."] },
+        { cle: 'ewen' },
+      ],
+    },
+    {
+      id: 'yvain', nom: 'Messire Yvain', role: 'Chevalier de cour', sprite: 'chevalier_parchemin',
+      x: 640, y: 560,
+      dialogues: [
+        { si: ['flag:seigneurFache', '!flag:troubadour'], cle: 'yvainRetour' },
+        { cle: 'yvain', quete: true },
       ],
     },
   ],

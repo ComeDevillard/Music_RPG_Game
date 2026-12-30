@@ -31,6 +31,8 @@ G.audio = {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
+      this.effets = this.ctx.createGain(); // extraits des quiz : pas baissés avec la musique
+      this.effets.connect(this.ctx.destination);
       this.applyVolume();
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) { this.ctx.suspend(); if (this.current) this.current.pause(); }
@@ -46,11 +48,65 @@ G.audio = {
     this.applyVolume();
   },
 
-  get level() { return this.muted ? 0 : this.volume; },
+  get level() { return this.muted ? 0 : this.volume * (this.duck ? 0.12 : 1); },
 
   applyVolume() {
     if (this.master) this.master.gain.setTargetAtTime(this.level, this.ctx.currentTime, 0.05);
+    if (this.effets) this.effets.gain.value = this.muted ? 0 : this.volume;
     if (this.current && this.current.onVolume) this.current.onVolume();
+  },
+
+  // Fait entendre l'extrait d'un quiz, en baissant la musique de la scène.
+  // nom -> fichier dans G.EXTRAITS (data/quests.js), sinon un son provisoire.
+  jouerExtrait(nom) {
+    if (!this.ctx) return;
+    this.stopExtrait();
+    this.duck = true;
+    this.applyVolume();
+    const src = G.EXTRAITS[nom];
+    if (src) {
+      const el = new Audio(src);
+      el.volume = this.muted ? 0 : this.volume;
+      el.onended = () => this.stopExtrait();
+      el.play().catch(() => this.stopExtrait());
+      this.extrait = { stop: () => el.pause() };
+      return;
+    }
+    const c = this.ctx, t = c.currentTime + 0.25, out = c.createGain();
+    out.connect(this.effets);
+    let fin;
+    if (nom === 'tak') {
+      fin = 2.4;
+      for (const d of [0, 0.4, 0.6, 0.8, 1.2, 1.6, 1.8, 2]) {
+        const b = c.createBuffer(1, 3000, c.sampleRate), a = b.getChannelData(0);
+        for (let i = 0; i < 3000; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / 3000) ** 3;
+        const s = c.createBufferSource();
+        s.buffer = b;
+        s.connect(out);
+        s.start(t + d);
+      }
+    } else {
+      fin = 2.6;
+      [440, 494, 523, 587, 523, 494, 440, 392, 440].forEach((hz, i) => {
+        const o = c.createOscillator(), f = c.createBiquadFilter(), v = c.createGain(), d = t + i * 0.26;
+        o.type = 'sawtooth';
+        o.frequency.value = hz;
+        f.frequency.value = 2200;
+        v.gain.setValueAtTime(0.16, d);
+        v.gain.linearRampToValueAtTime(0, d + 0.25);
+        o.connect(f).connect(v).connect(out);
+        o.start(d);
+        o.stop(d + 0.26);
+      });
+    }
+    const timer = setTimeout(() => this.stopExtrait(), (fin + 0.4) * 1000);
+    this.extrait = { stop: () => { clearTimeout(timer); out.disconnect(); } };
+  },
+
+  stopExtrait() {
+    if (this.extrait) this.extrait.stop();
+    this.extrait = null;
+    if (this.duck) { this.duck = false; this.applyVolume(); }
   },
 
   // Joue la musique d'une zone

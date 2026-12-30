@@ -42,104 +42,78 @@ G.MAPS.marche = {
       id: 'jehan', nom: 'Jehan', role: 'Joueur de chalémie', sprite: 'chalemie',
       x: 640, y: 600, musicien: true,
       dialogues: [
-        { texte: ["Voici ma chalémie, l'ancêtre du hautbois.", "C'est un instrument à vent en bois, au son très puissant. C'est moi qui joue la mélodie !"] },
+        { cle: 'jehan', quete: true },
       ],
     },
     {
       id: 'mathis', nom: 'Mathis', role: 'Joueur de tambour', sprite: 'tambour',
       x: 750, y: 545, musicien: true,
       dialogues: [
-        { texte: ['Mon tambour a une peau de chèvre tendue par des cordes. Je la frappe avec des baguettes.', "C'est lui qui donne le rythme !"] },
+        { cle: 'mathis', quete: true },
       ],
     },
     {
       id: 'lucas', nom: 'Lucas', role: 'Joueur de tambourin', sprite: 'tambourin',
       x: 980, y: 545, musicien: true, flip: true,
       dialogues: [
-        { texte: ['Le tambourin est une percussion plus légère que le tambour : une peau de chèvre et des cymbalettes qui tintent.'] },
+        { cle: 'lucas', quete: true },
       ],
     },
     {
       id: 'fergus', nom: 'Fergus', role: 'Joueur de cornemuse', sprite: 'cornemuse',
       x: 1090, y: 600, musicien: true, flip: true,
       dialogues: [
-        {
-          texte: [
-            "La cornemuse est l'un des instruments les plus répandus du monde médiéval, de l'Europe du Nord au Maghreb !",
-            "Je gonfle le sac d'air. En se dégonflant, il fait sonner un ou plusieurs bourdons : des notes tenues, sans arrêt.",
-            "Et au bout, une autre flûte me permet de jouer la mélodie.",
-          ],
-        },
+        { cle: 'fergus', quete: true },
       ],
     },
     {
       id: 'gaspard', nom: 'Gaspard', role: "Marchand d'étoffes", sprite: 'marchand_tissus',
       x: 345, y: 620,
       dialogues: [
-        { texte: ["J'adore ce groupe de ménestrels ! Je vends de belles étoffes de soie rouge.", 'Repasse me voir bientôt, nous parlerons affaires…'] },
+        { si: ['flag:gaspard'], cle: 'gaspardApres' },
+        { cle: 'gaspard', quete: true },
       ],
     },
     {
       id: 'marthe', nom: 'Marthe', role: 'Marchande de fruits', sprite: 'marchande_fruits',
       x: 560, y: 505,
       dialogues: [
-        { texte: ['Des pommes, des poires, de beaux légumes ! Tout vient de mon verger.'] },
+        { cle: 'marthe' },
       ],
     },
     {
       id: 'anselme', nom: "Anselme", role: "Joueur de vielle à roue", sprite: 'vielle',
       x: 865, y: 525, musicien: true,
       dialogues: [
-        {
-          texte: [
-            "Voici la vielle à roue, un instrument à cordes. Je tourne la manivelle : une roue frotte contre les cordes et produit le son.",
-            "Le clavier me permet de jouer différentes notes, au-dessus d'une note tenue : le bourdon.",
-          ],
-        },
+        { cle: 'anselme', quete: true },
       ],
     },
     {
       id: 'isabeau', nom: "Isabeau", role: "Danseuse", sprite: 'danseuse',
       x: 800, y: 760, musicien: true,
       dialogues: [
-        {
-          texte: [
-            "Entre dans la farandole ! On se donne la main et on suit le premier de la file.",
-          ],
-        },
+        { cle: 'isabeau' },
       ],
     },
     {
       id: 'guillot', nom: "Guillot", role: "Danseur", sprite: 'danseur',
       x: 885, y: 760, musicien: true,
       dialogues: [
-        {
-          texte: [
-            "Quand le tambour accélère, mes pieds vont plus vite que ma tête !",
-          ],
-        },
+        { cle: 'guillot' },
       ],
     },
     {
       id: 'robin', nom: "Robin", role: "Petit curieux", sprite: 'garcon',
       x: 560, y: 720, taille: 0.78,
       dialogues: [
-        {
-          texte: [
-            "Oh ! Tu as vu la grosse cornemuse ? On dirait qu'elle respire !",
-          ],
-        },
+        { cle: 'robin' },
       ],
     },
     {
       id: 'aelis', nom: "Aélis", role: "Marchande de pain", sprite: 'villageoise_pains',
       x: 1105, y: 700, flip: true,
       dialogues: [
-        {
-          texte: [
-            "Du pain tout chaud ! Prends des forces avant de danser.",
-          ],
-        },
+        { cle: 'aelis' },
       ],
     },
   ],

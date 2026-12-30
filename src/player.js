@@ -10,7 +10,8 @@ G.sprites = {}; // images chargées : G.sprites.aubergiste, G.sprites.heros…
 // 3 = 3/4 haut-gauche, 4 = dos (haut). Vers la droite, on retourne l'image.
 // Les images des PNJ regardent vers la droite (sauf ceux qui sont assis : fixe: true).
 G.SHEETS = {
-  heros: { fw: 140, fh: 240 },
+  heros: { fw: 180, fh: 300 },       // robe verte, au départ
+  heros_rouge: { fw: 180, fh: 300 }, // robe de soie rouge, achetée au marché
 };
 
 G.Character = class {

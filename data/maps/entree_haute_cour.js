@@ -30,7 +30,7 @@ G.MAPS.entree_haute_cour = {
   sorties: [
     { x: 40, y: 348, w: 130, h: 240, vers: 'abbaye', arrivee: [1570, 470], nom: "Place de l'abbaye" },
     { x: 714, y: 901, w: 224, h: 40, vers: 'rue', arrivee: [895, 110], nom: 'Rue étroite' },
-    { x: 765, y: 230, w: 137, h: 75, vers: 'haute_cour', arrivee: [830, 890], nom: 'Haute cour' },
+    { x: 765, y: 230, w: 137, h: 75, vers: 'haute_cour', arrivee: [830, 890], nom: 'Haute cour', si: ['flag:hugues2'], gardien: 'garde_capitaine' },
   ],
 
   pnj: [
@@ -38,40 +38,30 @@ G.MAPS.entree_haute_cour = {
       id: 'aldric', nom: 'Sire Aldric', role: 'Chevalier', sprite: 'chevalier_bleu',
       x: 1030, y: 420, flip: true,
       dialogues: [
-        { texte: ['Salutations ! Derrière cette porte se trouve la haute cour de notre seigneur.', 'Un grand banquet se prépare au logis seigneurial.'] },
+        { cle: 'aldric' },
       ],
     },
     {
       id: 'garde_gauche', nom: "Garin", role: "Garde du château", sprite: 'garde_lion',
       x: 715, y: 395,
       dialogues: [
-        {
-          texte: [
-            "Le seigneur reçoit ce soir. Tiens-toi bien dans la haute cour.",
-          ],
-        },
+        { cle: 'garde_gauche' },
       ],
     },
     {
       id: 'garde_droite', nom: "Renier", role: "Garde du château", sprite: 'garde_lion',
       x: 950, y: 395, flip: true,
       dialogues: [
-        {
-          texte: [
-            "On n'entre pas l'arme à la main dans la haute cour !",
-          ],
-        },
+        { cle: 'garde_droite' },
       ],
     },
     {
       id: 'garde_capitaine', nom: "Hugues", role: "Capitaine des gardes", sprite: 'garde_lion',
       x: 610, y: 450,
       dialogues: [
-        {
-          texte: [
-            "Trois gardes à cette porte, jour et nuit : c'est l'ordre du seigneur.",
-          ],
-        },
+        { si: ['flag:hugues2'], cle: 'hugues3' },
+        { si: ['flag:gaspard'], cle: 'hugues2', quete: true },
+        { cle: 'hugues1', quete: true },
       ],
     },
   ],
