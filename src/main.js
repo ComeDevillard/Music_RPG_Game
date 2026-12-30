@@ -1,15 +1,12 @@
 // ============================================================
 //  POINT DE DÉPART DU JEU
-//  1. charge les images
+//  1. charge les réglages publiés, puis les images
 //  2. attend que le joueur appuie sur "Jouer" (débloque le son)
 //  3. lance la boucle de jeu
 // ============================================================
 window.G = window.G || {};
 
 G.backgrounds = {};
-
-// Le héros + toutes les images utilisées par les personnages des scènes
-G.SPRITE_NAMES = [...new Set(['heros', 'heros_rouge', ...Object.values(G.MAPS).flatMap((m) => m.pnj.map((p) => p.sprite))])];
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -39,6 +36,10 @@ async function boot() {
   const hint = document.getElementById('title-hint');
   const btn = document.getElementById('btn-play');
   btn.disabled = true;
+
+  await G.reglages.charger();
+  // Le héros + toutes les images utilisées par les personnages des scènes
+  G.SPRITE_NAMES = [...new Set(['heros', 'heros_rouge', ...Object.values(G.MAPS).flatMap((m) => m.pnj.map((p) => p.sprite))])];
 
   G.ui.init();
   G.input.init(canvas);

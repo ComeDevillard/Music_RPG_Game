@@ -8,6 +8,54 @@ G.reglages = {
   origine: null, // copie des données avant tout réglage (texte JSON)
   base: null,    // la même, lisible
   images: {},
+  depot: G.REGLAGES, // les réglages écrits dans data/reglages.js
+  version: null,     // numéro de la publication chargée
+
+  // ----- Ce que les professeurs publient depuis l'atelier (voir supabase/) -----
+  // Cette clé est publique : elle permet seulement de lire la dernière publication.
+  SERVICE: 'https://zzqzyvenvjnnxydtizim.supabase.co',
+  CLE: 'sb_publishable_Oa8sVBC6mahcckAMdFMXRw_MJTb-yKc',
+  COPIE: 'village-melodies-reglages',
+  media: /^https:\/\/zzqzyvenvjnnxydtizim\.supabase\.co\/storage\/v1\/object\/public\/medias\/[0-9a-f]{40}\.(webp|png|jpg|mp3|wav)$/,
+
+  // Avant de commencer : la dernière publication, ou à défaut la copie gardée
+  // dans ce navigateur, ou à défaut data/reglages.js. Le jeu démarre toujours.
+  async charger() {
+    if (window.claude) return; // l'atelier privé n'a pas accès au service
+    let p = null;
+    try {
+      p = await this.derniere();
+      try { localStorage.setItem(this.COPIE, JSON.stringify(p)); } catch (e) { /* pas de copie */ }
+    } catch (e) {
+      console.warn('Réglages publiés indisponibles', e);
+      try { p = JSON.parse(localStorage.getItem(this.COPIE)); } catch (e2) { /* pas de copie */ }
+    }
+    try {
+      this.recevoir(p);
+      this.appliquer(G.REGLAGES);
+    } catch (e) {
+      console.error('Réglages publiés illisibles', e);
+      this.recevoir(null);
+      this.appliquer(G.REGLAGES);
+    }
+  },
+
+  // { id, reglages }, ou null si rien n'a encore été publié
+  async derniere() {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 5000);
+    try {
+      const x = await fetch(this.SERVICE + '/rest/v1/rpc/derniere_publication', { headers: { apikey: this.CLE }, cache: 'no-store', signal: stop.signal });
+      if (!x.ok) throw new Error('Réponse ' + x.status);
+      return await x.json();
+    } finally { clearTimeout(t); }
+  },
+
+  // Une publication garde les réglages du dépôt de ce moment-là : ce qui a été
+  // corrigé depuis dans data/reglages.js s'ajoute donc à elle.
+  recevoir(p) {
+    G.REGLAGES = p ? this.fusionner(p.reglages.depot, p.reglages, this.depot).r : this.copie(this.depot);
+    this.version = p ? p.id : null;
+  },
 
   vide() { return { format: 1, persos: {}, textes: {}, images: {}, sons: {} }; },
 
@@ -87,7 +135,7 @@ G.reglages = {
     // Un son ajouté, ou un son du jeu dont on change le fichier ou le volume
     for (const id in r.sons || {}) {
       const s = { ...d.SONS[id], ...r.sons[id] };
-      if (/^(assets\/(sounds|music)\/[\w./-]+|local:\w+)$/.test(s.fichier || '')) d.SONS[id] = s;
+      if (/^(assets\/(sounds|music)\/[\w./-]+|local:\w+)$/.test(s.fichier || '') || this.media.test(s.fichier)) d.SONS[id] = s;
       else console.warn('Réglage ignoré, son inconnu :', id);
     }
 
@@ -170,7 +218,7 @@ G.reglages = {
 // Adresse d'une image : une image ajoutée dans le mode édition, ou un fichier du jeu
 G.src = (dossier, nom) => {
   const perso = G.reglages.images[nom];
-  return /^(data:image\/(webp|png|jpeg);base64,[\w+/=]+|assets\/[\w./-]+)$/.test(perso || '')
+  return /^(data:image\/(webp|png|jpeg);base64,[\w+/=]+|assets\/[\w./-]+)$/.test(perso || '') || G.reglages.media.test(perso)
     ? perso
     : `assets/${dossier}/${encodeURIComponent(nom)}.${dossier === 'sprites' ? 'png' : 'webp'}`;
 };

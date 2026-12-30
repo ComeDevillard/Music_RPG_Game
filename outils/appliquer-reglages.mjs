@@ -30,7 +30,7 @@ for (const nom in r.images) {
   if (!/^(perso|objet)-[a-z0-9]+$/.test(nom)) throw new Error("Nom d'image inattendu : " + nom);
   const m = r.images[nom].match(/^data:image\/(webp|png|jpeg);base64,([\w+/=]+)$/);
   if (!m) {
-    if (!/^assets\/perso\/[\w.-]+$/.test(r.images[nom])) throw new Error('Image illisible : ' + nom);
+    if (!/^assets\/perso\/[\w.-]+$/.test(r.images[nom]) && !ctx.G.reglages.media.test(r.images[nom])) throw new Error('Image illisible : ' + nom);
     continue;
   }
   const f = `assets/perso/${nom}.${m[1]}`;
@@ -42,7 +42,7 @@ for (const nom in r.images) {
 for (const id in r.sons) {
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Nom de son inattendu : ' + id);
   const son = r.sons[id];
-  if (!son.fichier || /^assets\/(sounds|music)\/[\w./-]+$/.test(son.fichier)) continue;
+  if (!son.fichier || /^assets\/(sounds|music)\/[\w./-]+$/.test(son.fichier) || ctx.G.reglages.media.test(son.fichier)) continue;
   const m = son.fichier.match(/^data:audio\/(mpeg|wav);base64,([\w+/=]+)$/);
   if (!m) throw new Error('Son illisible : ' + id);
   const octets = Buffer.from(m[2], 'base64');
