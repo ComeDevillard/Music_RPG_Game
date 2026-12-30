@@ -26,7 +26,7 @@ async function loadAssets(onProgress) {
   const total = G.SPRITE_NAMES.length + Object.keys(G.MAPS).length;
   const tick = () => onProgress(++done, total);
   for (const name of G.SPRITE_NAMES) {
-    jobs.push(loadImage('assets/sprites/' + name + '.png').then((img) => { G.sprites[name] = img; tick(); }));
+    jobs.push(loadImage(G.src('sprites', name)).then((img) => { G.sprites[name] = img; tick(); }));
   }
   for (const id in G.MAPS) {
     jobs.push(loadImage(G.MAPS[id].fond).then((img) => { G.backgrounds[id] = img; tick(); }));
@@ -45,7 +45,16 @@ async function boot() {
   G.input.onKey = (code, e) => G.ui.onKey(code, e);
   G.world.init(canvas);
 
+  // Mode édition : index.html#edition (réservé à l'auteur, aucun bouton ne l'indique)
+  const edition = window.EDITION || location.hash === '#edition';
+  if (edition) await loadScripts('data/reperes.js', 'src/edition.js');
+
   await loadAssets((n, total) => (hint.textContent = `Chargement… ${n}/${total}`));
+  if (edition) {
+    document.getElementById('title-screen').remove();
+    G.edition.demarrer(canvas);
+    return startLoop();
+  }
   const hasSave = G.quests.load();
   btn.disabled = false;
   btn.textContent = hasSave ? 'Continuer' : 'Jouer';
@@ -63,7 +72,22 @@ async function boot() {
     G.world.load(G.state.map, G.state.x, G.state.y);
     if (!G.state.flags.intro) G.ui.openScene('intro');
   }, { once: true });
+  startLoop();
+}
 
+async function loadScripts(...srcs) {
+  for (const src of srcs) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+}
+
+function startLoop() {
   // Boucle de jeu (~60 images par seconde)
   let last = performance.now();
   let saveTimer = 0;

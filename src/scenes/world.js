@@ -16,6 +16,7 @@ G.world = {
   hoverNpc: null,
   clickMark: null,  // petit cercle là où on a cliqué
   debugPoint: null,
+  edition: null,    // mode édition en cours : { cadre } (voir src/edition.js)
 
   init(canvas) {
     this.canvas = canvas;
@@ -217,6 +218,10 @@ G.world = {
   // ----- Boucle de jeu -----
   update(dt) {
     if (!this.map) return;
+    if (this.edition) { // la scène est figée, sans le héros
+      for (const n of this.npcs) n.update(dt);
+      return this.updateCamera();
+    }
     const p = this.player;
     const dir = G.ui.busy || this.transitioning ? { x: 0, y: 0 } : G.input.direction();
     if (!G.ui.busy) p.update(dt, dir, (x, y) => this.canWalk(x, y));
@@ -240,6 +245,14 @@ G.world = {
 
   updateCamera(snap, dt) {
     const W = window.innerWidth, H = window.innerHeight;
+    if (this.edition) { // toute la scène visible, dans la place laissée par les outils
+      const c = this.edition.cadre();
+      const s = Math.min(c.w / this.map.largeur, c.h / this.map.hauteur);
+      this.cam.scale = s;
+      this.cam.x = this.map.largeur / 2 - (c.x + c.w / 2) / s;
+      this.cam.y = this.map.hauteur / 2 - (c.y + c.h / 2) / s;
+      return;
+    }
     // Le décor remplit tout l'écran ("cover")
     const scale = Math.max(W / this.map.largeur, H / this.map.hauteur);
     const vw = W / scale, vh = H / scale;
@@ -275,7 +288,7 @@ G.world = {
     }
 
     // Personnages et premiers plans triés du fond vers l'avant (les plus bas devant)
-    const all = [...this.npcs, this.player, ...this.foreground].sort((a, b) => a.y - b.y);
+    const all = [...this.npcs, ...(this.edition ? [] : [this.player]), ...this.foreground].sort((a, b) => a.y - b.y);
     for (const c of all) c.draw(ctx);
 
     // Flèches au-dessus des portes où l'on peut entrer
@@ -283,6 +296,7 @@ G.world = {
 
     // Petit médaillon au-dessus des personnages importants pour l'histoire
     for (const n of this.npcs) if (G.quests.hasNews(n.data)) this.drawMarker(ctx, n);
+    if (this.edition) this.edition.dessiner(ctx);
     if (this.hoverNpc) this.drawName(ctx, this.hoverNpc);
   },
 

@@ -94,7 +94,7 @@ G.ui = {
 
   // Charge les grands portraits de la scène avant qu'on en ait besoin
   preload(map) {
-    for (const p of map.pnj) new Image().src = 'assets/portraits/' + p.sprite + '.webp';
+    for (const p of map.pnj) new Image().src = G.src('portraits', p.sprite);
   },
 
   // ----- Dialogues en plein écran -----
@@ -104,14 +104,17 @@ G.ui = {
   },
 
   // Joue un dialogue de data/textes.js
-  openScene(cle) {
-    const [nom, role, portrait, etapes] = G.TEXTES[cle];
+  // apercu : vu depuis le mode édition, sans effet sur la partie (commence à l'étape « debut »)
+  openScene(cle, apercu, debut = 0) {
+    const [nom, role, portrait, toutes] = G.TEXTES[cle];
+    const etapes = G.reglages.pages(toutes);
     this.closePanel();
-    this.dialogState = { cle, nom, role, etapes, i: 0 };
-    this.$('dialog-portrait').firstElementChild.src = 'assets/portraits/' + portrait + '.webp';
+    this.dialogState = { cle, nom, role, etapes, i: G.reglages.pages(toutes.slice(0, debut)).length };
+    if (apercu) { this.dialogState.apercu = JSON.stringify(G.state); G.state.objets = []; }
+    this.$('dialog-portrait').firstElementChild.src = G.src('portraits', portrait);
     this.$('dialog-fond').style.backgroundImage = `url(${G.MAPS[G.state.map].fond})`;
     // On ne peut pas esquiver l'introduction ni la colère du seigneur
-    this.canQuit = cle !== 'intro' && cle !== 'fin' && !etapes.some((e) => e.aller);
+    this.canQuit = !!apercu || cle !== 'intro' && cle !== 'fin' && !etapes.some((e) => e.aller);
     this.$('dialog-close').classList.toggle('hidden', !this.canQuit);
     this.$('dialog').classList.remove('hidden');
     this.showStep();
@@ -120,6 +123,8 @@ G.ui = {
   get step() { return this.dialogState.etapes[this.dialogState.i]; },
 
   nextStep() { this.dialogState.i++; this.showStep(); },
+
+  objetSrc(id) { return G.src('objets', G.OBJETS[id][3] || id); },
 
   bouton(texte, action) { return `<button class="go" data-action="${action}">${texte}</button>`; },
 
@@ -142,20 +147,20 @@ G.ui = {
       return this.fill(p(e) + this.bouton(suite ? 'Suivant' : 'Terminer', 'suivant'));
     }
     if (e.quiz) {
-      const img = e.choix[0][3];
+      const img = e.choix.some((c) => c[3]);
       return this.fill(p(e.quiz)
         + (e.son ? '<button class="ecouter" data-action="son">Écouter l\'instrument</button>' : '')
-        + `<div class="reponses ${img ? 'images' : ''}">` + e.choix.map(([texte, , , im], i) =>
-          `<button data-reponse="${i}">${im ? `<img src="assets/objets/${im}.webp" alt="">` : ''}<span>${this.escape(texte)}</span></button>`).join('') + '</div>', true);
+        + `<div class="reponses ${img ? 'images' : ''}">` + e.choix.map(([texte, juste, , im], i) => !texte && !juste ? '' : // une mauvaise réponse vidée disparaît
+          `<button data-reponse="${i}">${im ? `<img src="${G.src('objets', im)}" alt="">` : ''}<span>${this.escape(texte)}</span></button>`).join('') + '</div>', true);
     }
     if (e.gain) {
       if (G.quests.a(e.gain)) return this.nextStep(); // déjà dans le carnet
       G.quests.gagne(e.gain);
       this.updateHud();
-      return this.fill(`<img class="trouvaille" src="assets/objets/${e.gain}.webp" alt=""><p class="dit"><b>${this.escape(G.OBJETS[e.gain][0])}</b> rejoint ton carnet !</p>` + this.bouton('Continuer', 'suivant'), true);
+      return this.fill(`<img class="trouvaille" src="${this.objetSrc(e.gain)}" alt=""><p class="dit"><b>${this.escape(G.OBJETS[e.gain][0])}</b> rejoint ton carnet !</p>` + this.bouton('Continuer', 'suivant'), true);
     }
     if (e.donne) {
-      return this.fill((e.image ? `<img class="trouvaille" src="assets/objets/${e.image}.webp" alt="">` : '') + p('Tu reçois ' + e.donne + ' !') + this.bouton('Continuer', 'suivant'), !!e.image);
+      return this.fill((e.image ? `<img class="trouvaille" src="${G.src('objets', e.image)}" alt="">` : '') + p('Tu reçois ' + e.donne + ' !') + this.bouton('Continuer', 'suivant'), !!e.image);
     }
     if (e.fin) return this.fill(p(e.fin) + this.bouton('Continuer à explorer', 'suivant'));
     if (e.paye) {
@@ -179,6 +184,7 @@ G.ui = {
     this.dialogState = null;
     this.$('dialog').classList.add('hidden');
     if (document.activeElement) document.activeElement.blur();
+    if (st.apercu) { Object.assign(G.state, JSON.parse(st.apercu)); return this.updateHud(); }
     if (finished) G.state.flags[st.cle] = true;
     G.quests.save();
     this.updateHud();
@@ -224,13 +230,13 @@ G.ui = {
       + (but.lieu ? `<small>Où aller : ${this.escape(G.MAPS[but.lieu].nom)}</small>` : '') + '</div>';
     if (detail) {
       const [nom, , fiche] = G.OBJETS[detail];
-      html += `<div class="fiche"><img src="assets/objets/${detail}.webp" alt=""><div><b>${this.escape(nom)}</b><p>${this.escape(fiche)}</p></div></div>`;
+      html += `<div class="fiche"><img src="${this.objetSrc(detail)}" alt=""><div><b>${this.escape(nom)}</b><p>${this.escape(fiche)}</p></div></div>`;
     }
     for (const lieu of new Set(Object.values(G.OBJETS).map((o) => o[1]))) {
       html += `<h3 class="lieu">${this.escape(G.MAPS[lieu].nom)}</h3><div class="grille">`;
       for (const [id, o] of Object.entries(G.OBJETS)) {
         if (o[1] !== lieu) continue;
-        const img = `<img src="assets/objets/${id}.webp" alt="">`;
+        const img = `<img src="${this.objetSrc(id)}" alt="">`;
         html += G.quests.a(id)
           ? `<button class="objet" data-objet="${id}">${img}${this.escape(o[0])}</button>`
           : `<div class="objet inconnu">${img}À trouver ici</div>`;

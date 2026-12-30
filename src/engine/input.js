@@ -19,7 +19,7 @@ G.input = {
     // KeyW/KeyA/KeyS/KeyD correspondent à Z/Q/S/D sur un clavier AZERTY
     // (et à W/A/S/D sur un clavier QWERTY) : les deux marchent !
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT')) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       const onButton = e.target && e.target.tagName === 'BUTTON'; // Espace et Entrée activent le bouton
       this.keys.add(e.code);
       if (this.onKey) this.onKey(e.code, e);
