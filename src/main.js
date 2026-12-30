@@ -45,12 +45,8 @@ async function boot() {
   G.input.onKey = (code, e) => G.ui.onKey(code, e);
   G.world.init(canvas);
 
-  // Mode édition : index.html#edition (réservé à l'auteur, aucun bouton ne l'indique)
-  const edition = window.EDITION || location.hash === '#edition';
-  if (edition) await loadScripts('data/reperes.js', 'src/edition.js');
-
   await loadAssets((n, total) => (hint.textContent = `Chargement… ${n}/${total}`));
-  if (edition) {
+  if (G.edition) { // seulement dans l'atelier de l'auteur, qui n'est pas dans ce dépôt
     document.getElementById('title-screen').remove();
     G.edition.demarrer(canvas);
     return startLoop();
@@ -73,18 +69,6 @@ async function boot() {
     if (!G.state.flags.intro) G.ui.openScene('intro');
   }, { once: true });
   startLoop();
-}
-
-async function loadScripts(...srcs) {
-  for (const src of srcs) {
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
 }
 
 function startLoop() {

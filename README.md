@@ -37,14 +37,9 @@ Dans l'église --- Place de l'abbaye --- Entrée de la haute cour
 
 Une espionne se fait passer pour une musicienne et doit rapporter 11 éléments : 9 instruments, un chant et un poème. Un petit médaillon doré flotte au-dessus des personnages importants. Le carnet montre la quête en cours, ce qui est trouvé et où chercher le reste.
 
-## Le mode édition
+## L'atelier (mode édition)
 
-Ouvre `edition.html` (ou ajoute `#edition` à la fin de l'adresse du jeu). Rien dans le jeu ne l'indique aux élèves, mais ce n'est pas un mot de passe : quelqu'un qui connaît l'adresse peut l'ouvrir. Ses changements resteraient dans son propre navigateur.
-
-- **Personnages** : glisser pour déplacer (ou les flèches du clavier), retourner, taille, image, nom, ajouter, supprimer. Ceux qui font avancer l'histoire ne peuvent pas être supprimés.
-- **Textes et images** des dialogues, des quiz, du carnet et des quêtes. Une ligne vide dans une réplique crée une page de plus, un texte vidé n'est pas affiché. Les repères (B4, C16…) sont ceux du document « Textes du jeu ».
-- **Essayer** lance le jeu avec les changements, sans toucher à la vraie partie.
-- **Enregistrer** donne les réglages à transmettre à Claude, qui les écrit dans `data/reglages.js` :
+L'atelier, où l'auteur déplace les personnages et change les textes, est une page privée séparée. Il n'est pas dans ce dépôt, donc pas dans le jeu mis en ligne. Il fournit des réglages, écrits dans `data/reglages.js` par :
 
 ```
 node outils/appliquer-reglages.mjs mes-reglages.json
@@ -88,8 +83,6 @@ Une sortie avec `porte: true` affiche une flèche dorée au-dessus de la porte (
 ```
 index.html            la page du jeu
 css/style.css         l'apparence de l'interface
-edition.html          raccourci vers le mode édition
-src/edition.js        le mode édition (css/edition.css pour son apparence)
 src/reglages.js       applique data/reglages.js par-dessus les scènes et les textes
 src/main.js           démarrage et boucle du jeu
 src/engine/           outils : géométrie, recherche de chemin, clavier/joystick
@@ -98,8 +91,7 @@ src/scenes/world.js   affichage d'une zone, caméra, collisions, sorties
 src/audio.js          musique par zone (MP3 + musique de remplacement)
 src/quests.js         avancée dans l'histoire, conditions, sauvegarde
 src/ui.js             dialogues plein écran, carnet, carte, paramètres
-data/reglages.js      les changements faits dans le mode édition
-data/reperes.js       les repères du document des professeurs
+data/reglages.js      les changements faits dans l'atelier
 data/textes.js        toutes les répliques et les fiches du carnet
 data/maps/*.js        un fichier par zone : décor, zones bloquantes, sorties, personnages
 data/quests.js        l'ordre des quêtes, les extraits sonores
