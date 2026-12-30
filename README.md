@@ -39,7 +39,9 @@ Une espionne se fait passer pour une musicienne et doit rapporter 11 éléments 
 
 ## L'atelier (mode édition)
 
-L'atelier, où l'auteur déplace les personnages et change les textes, est une page privée séparée. Il n'est pas dans ce dépôt, donc pas dans le jeu mis en ligne. Il fournit des réglages, écrits dans `data/reglages.js` par :
+L'atelier (`atelier.html`) permet à Côme et aux professeurs de déplacer les personnages et de changer les textes et les images. Rien dans le jeu n'y mène. Son programme (`atelier.json`) est chiffré : sans le code, la page ne contient rien d'utilisable. Le code n'est pas dans ce dépôt.
+
+Les changements restent dans le navigateur de la personne. Elle télécharge un fichier, qui est ensuite ajouté à `data/reglages.js` par :
 
 ```
 node outils/appliquer-reglages.mjs mes-reglages.json
@@ -83,6 +85,8 @@ Une sortie avec `porte: true` affiche une flèche dorée au-dessus de la porte (
 ```
 index.html            la page du jeu
 css/style.css         l'apparence de l'interface
+atelier.html          la page de l'atelier, protégée par un code
+atelier.json          le programme de l'atelier, chiffré
 src/reglages.js       applique data/reglages.js par-dessus les scènes et les textes
 src/main.js           démarrage et boucle du jeu
 src/engine/           outils : géométrie, recherche de chemin, clavier/joystick

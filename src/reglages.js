@@ -20,6 +20,31 @@ G.reglages = {
     return c;
   },
 
+  // Réunit des changements faits à partir de « avant » avec le jeu actuel :
+  // ce qui a été changé gagne, tout le reste suit le jeu actuel.
+  // conflits : ce qui a aussi changé dans le jeu entre-temps.
+  fusionner(avant, changes, actuel) {
+    const r = this.copie(actuel), a = this.copie(avant), b = this.copie(changes), conflits = [];
+    const pareil = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    const reunir = (res, x, y, chemin) => {
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+        if (pareil(x[k], y[k]) || pareil(res[k], y[k])) continue;
+        if (!pareil(res[k], x[k])) conflits.push(chemin + k);
+        if (y[k] === undefined) delete res[k]; else res[k] = y[k];
+      }
+    };
+    for (const k of new Set([...Object.keys(a.persos), ...Object.keys(b.persos)])) {
+      // un personnage ajouté puis supprimé disparaît en entier, les autres se comparent réglage par réglage
+      if (!b.persos[k] && a.persos[k] && a.persos[k].ajoute) { delete r.persos[k]; continue; }
+      const p = r.persos[k] || (r.persos[k] = {});
+      reunir(p, a.persos[k] || {}, b.persos[k] || {}, k + '.');
+      if (!Object.keys(p).length) delete r.persos[k];
+    }
+    reunir(r.textes, a.textes, b.textes, '');
+    reunir(r.images, a.images, b.images, 'image ');
+    return { r, conflits };
+  },
+
   appliquer(r) {
     if (!this.origine) {
       const pnj = {};

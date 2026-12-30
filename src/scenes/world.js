@@ -16,7 +16,7 @@ G.world = {
   hoverNpc: null,
   clickMark: null,  // petit cercle là où on a cliqué
   debugPoint: null,
-  edition: null,    // l'atelier de l'auteur, absent du jeu en ligne
+  edition: null,    // l'atelier, quand il est ouvert (voir atelier.html)
 
   init(canvas) {
     this.canvas = canvas;

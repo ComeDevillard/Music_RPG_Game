@@ -46,7 +46,7 @@ async function boot() {
   G.world.init(canvas);
 
   await loadAssets((n, total) => (hint.textContent = `Chargement… ${n}/${total}`));
-  if (G.edition) { // seulement dans l'atelier de l'auteur, qui n'est pas dans ce dépôt
+  if (G.edition) { // seulement dans l'atelier (atelier.html, protégé par un code)
     document.getElementById('title-screen').remove();
     G.edition.demarrer(canvas);
     return startLoop();
