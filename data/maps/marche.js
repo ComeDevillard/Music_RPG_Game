@@ -12,7 +12,7 @@ G.MAPS.marche = {
   largeur: 1672,
   hauteur: 941,
   taillePersonnages: 120,
-  musique: { fichier: 'assets/music/la-rotta.mp3', style: 'marche' }, // style = remplacement si le fichier manque
+  musique: { son: 'la-rotta', style: 'marche' }, // style = remplacement si le fichier manque
   depart: [865, 640],
 
   marchable: [

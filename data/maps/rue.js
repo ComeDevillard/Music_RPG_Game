@@ -11,7 +11,7 @@ G.MAPS.rue = {
   largeur: 1672,
   hauteur: 941,
   taillePersonnages: 105,
-  musique: { style: 'ambiance' },
+  musique: { son: 'ambiance-cite', style: 'ambiance' },
   depart: [833, 885],
 
   marchable: [

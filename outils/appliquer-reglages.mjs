@@ -2,7 +2,9 @@
 //   node outils/appliquer-reglages.mjs mes-reglages.json
 // Les changements s'ajoutent à ceux déjà publiés : on peut appliquer
 // l'un après l'autre les fichiers de plusieurs personnes.
-// Les images ajoutées deviennent des fichiers dans assets/perso/.
+// Les images ajoutées deviennent des fichiers dans assets/perso/,
+// et les sons dans assets/sounds/perso/.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -37,9 +39,23 @@ for (const nom in r.images) {
   r.images[nom] = f;
 }
 
+for (const id in r.sons) {
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Error('Nom de son inattendu : ' + id);
+  const son = r.sons[id];
+  if (!son.fichier || /^assets\/(sounds|music)\/[\w./-]+$/.test(son.fichier)) continue;
+  const m = son.fichier.match(/^data:audio\/(mpeg|wav);base64,([\w+/=]+)$/);
+  if (!m) throw new Error('Son illisible : ' + id);
+  const octets = Buffer.from(m[2], 'base64');
+  // le nom change avec le contenu, pour que les navigateurs ne gardent pas l'ancien son
+  const f = `assets/sounds/perso/${id}-${crypto.createHash('sha256').update(octets).digest('hex').slice(0, 8)}.${m[1] === 'wav' ? 'wav' : 'mp3'}`;
+  fs.mkdirSync(path.join(racine, 'assets/sounds/perso'), { recursive: true });
+  fs.writeFileSync(path.join(racine, f), octets);
+  son.fichier = f;
+}
+
 ctx.G.reglages.appliquer(r); // signale les réglages qui ne correspondent à rien
 const cible = path.join(racine, 'data/reglages.js');
 const tete = fs.readFileSync(cible, 'utf8').split('G.REGLAGES =')[0];
-const { persos, textes, images } = r;
-fs.writeFileSync(cible, `${tete}G.REGLAGES = ${JSON.stringify({ format: 1, persos, textes, images }, null, 2)};\n`);
-console.log(`${Object.keys(persos).length} personnages, ${Object.keys(textes).length} textes, ${Object.keys(images).length} images.`);
+const { persos, textes, images, sons } = r;
+fs.writeFileSync(cible, `${tete}G.REGLAGES = ${JSON.stringify({ format: 1, persos, textes, images, sons }, null, 2)};\n`);
+console.log(`${Object.keys(persos).length} personnages, ${Object.keys(textes).length} textes, ${Object.keys(images).length} images, ${Object.keys(sons).length} sons.`);

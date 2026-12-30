@@ -2,8 +2,8 @@
 //  SCÈNE : Dans l'église
 //  La clôture en bois sépare la nef (où l'on marche) du chœur,
 //  réservé aux moines.
-//  Pour le chant grégorien : déposer assets/music/gregorien.mp3
-//  et ajouter  fichier: 'assets/music/gregorien.mp3'  à "musique".
+//  Pour le chant grégorien : l'ajouter dans l'atelier (« Sons et
+//  musiques »), ou dans data/sons.js puis  son: '…'  dans "musique".
 // ============================================================
 G.MAPS = G.MAPS || {};
 

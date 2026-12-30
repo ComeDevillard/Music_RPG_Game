@@ -9,12 +9,13 @@ G.reglages = {
   base: null,    // la même, lisible
   images: {},
 
-  vide() { return { format: 1, persos: {}, textes: {}, images: {} }; },
+  vide() { return { format: 1, persos: {}, textes: {}, images: {}, sons: {} }; },
 
   // Copie d'un réglage (les images, très longues, ne sont pas recopiées)
   copie(r) {
     const c = this.vide();
     for (const k in (r && r.persos) || {}) c.persos[k] = { ...r.persos[k] };
+    for (const k in (r && r.sons) || {}) c.sons[k] = { ...r.sons[k] };
     Object.assign(c.textes, r && r.textes);
     Object.assign(c.images, r && r.images);
     return c;
@@ -33,12 +34,14 @@ G.reglages = {
         if (y[k] === undefined) delete res[k]; else res[k] = y[k];
       }
     };
-    for (const k of new Set([...Object.keys(a.persos), ...Object.keys(b.persos)])) {
-      // un personnage ajouté puis supprimé disparaît en entier, les autres se comparent réglage par réglage
-      if (!b.persos[k] && a.persos[k] && a.persos[k].ajoute) { delete r.persos[k]; continue; }
-      const p = r.persos[k] || (r.persos[k] = {});
-      reunir(p, a.persos[k] || {}, b.persos[k] || {}, k + '.');
-      if (!Object.keys(p).length) delete r.persos[k];
+    for (const t of ['persos', 'sons']) {
+      for (const k of new Set([...Object.keys(a[t]), ...Object.keys(b[t])])) {
+        // un personnage (ou un son) ajouté puis supprimé disparaît en entier, les autres se comparent réglage par réglage
+        if (!b[t][k] && a[t][k] && a[t][k].ajoute) { delete r[t][k]; continue; }
+        const p = r[t][k] || (r[t][k] = {});
+        reunir(p, a[t][k] || {}, b[t][k] || {}, (t === 'sons' ? 'son ' : '') + k + '.');
+        if (!Object.keys(p).length) delete r[t][k];
+      }
     }
     reunir(r.textes, a.textes, b.textes, '');
     reunir(r.images, a.images, b.images, 'image ');
@@ -47,9 +50,9 @@ G.reglages = {
 
   appliquer(r) {
     if (!this.origine) {
-      const pnj = {};
-      for (const id in G.MAPS) pnj[id] = G.MAPS[id].pnj;
-      this.origine = JSON.stringify({ pnj, TEXTES: G.TEXTES, OBJETS: G.OBJETS, BUTS: G.BUTS });
+      const pnj = {}, MUSIQUES = {};
+      for (const id in G.MAPS) { pnj[id] = G.MAPS[id].pnj; MUSIQUES[id] = G.MAPS[id].musique.son || ''; }
+      this.origine = JSON.stringify({ pnj, TEXTES: G.TEXTES, OBJETS: G.OBJETS, BUTS: G.BUTS, SONS: G.SONS, MUSIQUES });
       this.base = JSON.parse(this.origine);
       this.indispensables = this.trouverIndispensables();
     }
@@ -62,7 +65,7 @@ G.reglages = {
       if (!liste) { console.warn('Réglage ignoré, scène inconnue :', cle); continue; }
       if (p.ajoute) {
         liste.push({ ...p, id, dialogues: p.texte && p.texte.trim() ? [{ cle }] : [] });
-        d.TEXTES[cle] = [p.nom, p.role, p.portrait || p.sprite, [p.texte || '']];
+        d.TEXTES[cle] = [p.nom, p.role, p.portrait || p.sprite, [p.texte || ''], p.son || ''];
         continue;
       }
       const i = liste.findIndex((x) => x.id === id);
@@ -81,16 +84,25 @@ G.reglages = {
       }
     }
 
+    // Un son ajouté, ou un son du jeu dont on change le fichier ou le volume
+    for (const id in r.sons || {}) {
+      const s = { ...d.SONS[id], ...r.sons[id] };
+      if (/^(assets\/(sounds|music)\/[\w./-]+|local:\w+)$/.test(s.fichier || '')) d.SONS[id] = s;
+      else console.warn('Réglage ignoré, son inconnu :', id);
+    }
+
     for (const chemin in r.textes || {}) {
       const [o, k] = this.trouver(d, chemin);
       if (o) o[k] = r.textes[chemin];
       else console.warn('Réglage ignoré, texte inconnu :', chemin);
     }
 
-    for (const id in d.pnj) G.MAPS[id].pnj = d.pnj[id];
+    for (const id in d.pnj) { G.MAPS[id].pnj = d.pnj[id]; G.MAPS[id].musique.son = d.MUSIQUES[id]; }
     G.TEXTES = d.TEXTES;
     G.OBJETS = d.OBJETS;
     G.BUTS = d.BUTS;
+    G.SONS = d.SONS;
+    G.MUSIQUES = d.MUSIQUES;
   },
 
   // "renaud.1.choix.0.2" -> [objet, clé] à lire ou à changer dans les données d
@@ -101,16 +113,18 @@ G.reglages = {
       return d.OBJETS[b] && k !== undefined ? [d.OBJETS[b], k] : [];
     }
     if (a === 'BUTS') return d.BUTS[b] ? [d.BUTS[b], 'texte'] : [];
+    if (a === 'MUSIQUES') return b in d.MUSIQUES ? [d.MUSIQUES, b] : []; // musique d'une scène
     const t = d.TEXTES[a];
     if (!t) return [];
     if (b === 'portrait') return [t, 2];
+    if (b === 'son') return [t, 4]; // joué à l'ouverture du dialogue
     let o = t[3], k = b;
     for (const s of suite) {
       o = o[k];
       k = s;
       if (!o || typeof o !== 'object') return [];
     }
-    return k in o || k === 'image' || k === '3' ? [o, k] : [];
+    return k in o || k === 'image' || k === '3' || (k === 'son' && o.quiz) ? [o, k] : [];
   },
 
   lire(d, chemin) {

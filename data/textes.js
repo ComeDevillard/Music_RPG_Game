@@ -29,7 +29,8 @@ G.OBJETS = {
   flute: ['La flûte', 'banquet', "Un tuyau de bois percé de trous. On souffle dans le bec, et les doigts changent les notes."],
   poeme: ['Le poème du troubadour', 'banquet', "Le troubadour est à la fois poète et musicien : il écrit les paroles et compose la mélodie."],
 };
-// nom, rôle, portrait (assets/portraits), étapes du dialogue
+// nom, rôle, portrait (assets/portraits), étapes du dialogue,
+// son joué dès l'ouverture (facultatif, voir data/sons.js)
 G.TEXTES = {
   intro: ['Ton seigneur', "Seigneur de ta cité", 'seigneur_joueur', [
     "Te voilà enfin ! Tends l'oreille… Tu n'entends rien ? Justement ! Ici, pas une note, pas une chanson !",
@@ -43,11 +44,11 @@ G.TEXTES = {
     "Toujours personne pour se porter garant ? Le joueur de tambourin, là-bas, connaît tout le monde."]],
   renaud: ['Renaud', 'Joueur de tambourin', 'tambourin_cape', [
     "Bonjour, l'amie ! Une nouvelle musicienne ? Tu es venue dans la bonne cité !",
-    { quiz: "Alors, tu dois savoir ça : à quoi sert mon tambourin quand les gens dansent ?", son: 'tak', choix: [
+    { quiz: "Alors, tu dois savoir ça : à quoi sert mon tambourin quand les gens dansent ?", son: 'tambourin', choix: [
       ["À donner le rythme", 1, "Exactement ! Sans rythme, les danseurs se marcheraient sur les pieds !"],
       ["À jouer la mélodie", 0, "La mélodie, c'est l'air que l'on chantonne. Essaie donc de chantonner mon tambourin ! Écoute encore : tak, tak-tak, tak !"],
       ["À raconter une histoire", 0, "Ça, c'est le travail du troubadour, avec ses mots. Moi, je frappe, et les pieds suivent. Écoute encore !"]] },
-    "Le garde ne veut rien entendre ? Dis-lui que Renaud te connaît et se porte garant de toi. Ça devrait suffire !"]],
+    "Le garde ne veut rien entendre ? Dis-lui que Renaud te connaît et se porte garant de toi. Ça devrait suffire !"], 'tambourin'],
   bertrand2: ['Bertrand', 'Garde de la porte', 'chevalier_lion', [
     "Ah, mais tu connais Renaud ! Il fallait le dire tout de suite !",
     "Prends cet insigne de ménestrel : les musiciens de la cité te feront confiance. Allez, tu peux entrer !",
@@ -55,19 +56,19 @@ G.TEXTES = {
   mathis: ['Mathis', 'Joueur de tambour', 'tambour', [
     "Boum ! Boum ! Tu le sens dans ton ventre ? C'est une peau de chèvre bien tendue, et moi, je cogne dessus avec mes baguettes !",
     "Quand je m'arrête, toute la farandole s'arrête. Le vrai chef, c'est moi… mais ne le répète pas aux autres !",
-    "Tu portes l'insigne ? Alors tiens, prends mon tambour de rechange.", { gain: 'tambour' }]],
+    "Tu portes l'insigne ? Alors tiens, prends mon tambour de rechange.", { gain: 'tambour' }], 'tambour'],
   lucas: ['Lucas', 'Joueur de tambourin', 'tambourin', [
     "Plus petit, plus léger, et bien plus bavard que le gros tambour de Mathis !",
     "Écoute ces cymbalettes : elles tintent à chaque coup. Impossible de rester immobile, pas vrai ?",
-    "Je t'en donne un. Secoue-le fort !", { gain: 'tambourin' }]],
+    "Je t'en donne un. Secoue-le fort !", { gain: 'tambourin' }], 'tambourin'],
   jehan: ['Jehan', 'Joueur de chalémie', 'chalemie', [
     "Bouche-toi les oreilles, je vais jouer ! … Trop tard. Elle est puissante, ma chalémie, hein ?",
     "Je souffle dans ce tuyau de bois et je joue la mélodie. On m'entend jusqu'aux remparts !",
-    "Celle-ci est pour toi. Préviens tes voisins avant de t'entraîner !", { gain: 'chalemie' }]],
+    "Celle-ci est pour toi. Préviens tes voisins avant de t'entraîner !", { gain: 'chalemie' }], 'chalemie'],
   fergus: ['Fergus', 'Joueur de cornemuse', 'cornemuse', [
     "Pfff… Pfff… Voilà, mon sac est plein d'air. Maintenant, elle joue presque toute seule !",
     "Tu entends cette note qui ne s'arrête jamais ? C'est le bourdon. Par-dessus, mes doigts jouent la mélodie sur la flûte du bout.",
-    "Prends celle-ci, et garde ton souffle !", { gain: 'cornemuse' }]],
+    "Prends celle-ci, et garde ton souffle !", { gain: 'cornemuse' }], 'cornemuse'],
   anselme: ['Anselme', 'Joueur de vielle à roue', 'vielle', [
     "Approche, regarde bien : je tourne la manivelle, la roue frotte les cordes… et ça chante !",
     "D'une main je tourne, de l'autre j'appuie sur le clavier. Et dessous, une note ronronne comme un gros chat.",
@@ -75,7 +76,7 @@ G.TEXTES = {
   gaspard: ['Gaspard', "Marchand d'étoffes", 'marchand_tissus', [
     "De la soie ! De la belle soie rouge ! … Tu voudrais aller au banquet habillée comme ça ? Les gardes vont te rire au nez !",
     "Le rouge, c'est la couleur du seigneur. Avec une robe taillée là-dedans, on te prendra pour une invitée.",
-    { quiz: "Je te la fais à 15 pièces d'or, mais seulement si tu devines mon instrument préféré. Écoute bien !", son: 'melodie', choix: [
+    { quiz: "Je te la fais à 15 pièces d'or, mais seulement si tu devines mon instrument préféré. Écoute bien !", son: 'chalemie', choix: [
       ["La chalémie", 1, "La chalémie ! Quelle oreille ! Elle réveillerait un mort, et moi, j'adore ça !", 'chalemie'],
       ["La vielle à roue", 0, "Non, la vielle ronronne sans jamais reprendre son souffle. Mon préféré, lui, on souffle dedans. Écoute encore !", 'vielle'],
       ["Le tambour", 0, "Le tambour cogne, mais il ne chante pas. Mon préféré joue la mélodie. Écoute encore !", 'tambour']] },
@@ -124,16 +125,16 @@ G.TEXTES = {
     { aller: 'haute_cour', arrivee: [560, 640], message: 'Tu gardes tout ce que tu as trouvé, et tu peux revenir au banquet.' }]],
   aymeric: ['Aymeric', 'Joueur de luth', 'luth', [
     "Regardez cette caisse, ronde comme une demi-poire ! Je pince les cordes avec une plume, tout en douceur.",
-    "Il vient de loin, vous savez : son ancêtre, l'oud, se joue dans les pays arabes. Prenez celui-ci, ma dame.", { gain: 'luth' }]],
+    "Il vient de loin, vous savez : son ancêtre, l'oud, se joue dans les pays arabes. Prenez celui-ci, ma dame.", { gain: 'luth' }], 'luth'],
   eleonore: ['Éléonore', 'Joueuse de psaltérion', 'psalterion', [
     "Une plume dans chaque main, et des cordes tendues sur une planche de bois : voici mon psaltérion.",
-    "Fermez les yeux… On dirait de la pluie sur un lac, non ? Celui-ci est pour vous.", { gain: 'psalterion' }]],
+    "Fermez les yeux… On dirait de la pluie sur un lac, non ? Celui-ci est pour vous.", { gain: 'psalterion' }], 'psalterion'],
   guilhem: ['Guilhem', 'Joueur de rebec', 'rebec', [
     "Trois cordes et un archet : mon rebec n'a besoin de rien d'autre pour faire pleurer un baron !",
     "Je frotte, il chante. À vous d'essayer, ma dame !", { gain: 'rebec' }]],
   alix: ['Alix', 'Joueuse de flûte', 'flute', [
     "Un morceau de bois, quelques trous, un peu de souffle… et voilà un oiseau dans la salle !",
-    "Mes doigts bouchent les trous, et la note change. Prenez cette flûte, elle tient dans votre manche.", { gain: 'flute' }]],
+    "Mes doigts bouchent les trous, et la note change. Prenez cette flûte, elle tient dans votre manche.", { gain: 'flute' }], 'flute'],
   troubadour: ['Le troubadour', 'Poète et musicien', 'troubadour', [
     "Silence, nobles gens ! Voici l'histoire d'une alouette trop heureuse…",
     "« Quand l'alouette, au point du jour,\nBat des ailes vers la lumière,\nElle oublie tout, ivre d'amour,\nEt se laisse tomber à terre. »",
@@ -212,7 +213,7 @@ G.TEXTES = {
   // Haute cour, devant le logis seigneurial
   ewen: ["Ewen", "Sonneur du château", 'cornemuse_plume', [
     "Quand le seigneur rentre de voyage, c'est moi qui l'annonce à la cornemuse !",
-    "Le banquet ? Monte l'escalier du logis, la porte est ouverte."]],
+    "Le banquet ? Monte l'escalier du logis, la porte est ouverte."], 'cornemuse'],
   // Salle du banquet
   tibo: ["Tibo", "Bouffon", 'bouffon', [
     "Hé hé ! Sais-tu pourquoi les musiciens n’ont jamais froid ?",

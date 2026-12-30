@@ -274,7 +274,12 @@ html, body {
   color: var(--ink);
   font: 18px var(--text);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
+.ecouter:hover { background: #fff; border-color: var(--wine); }
+.ecouter svg { width: 15px; height: 15px; flex: none; color: var(--wine); }
 .reponses { display: grid; gap: 10px; }
 .reponses button {
   min-height: 52px;

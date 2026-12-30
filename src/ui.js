@@ -33,14 +33,15 @@ G.ui = {
       if (!b || !this.dialogState) return;
       if (b.dataset.reponse) this.answer(+b.dataset.reponse);
       else if (b.dataset.action === 'suivant') this.nextStep();
-      else if (b.dataset.action === 'encore') this.showStep();
+      else if (b.dataset.action === 'encore') { this.showStep(); this.jouerSon(this.step.son); }
       else if (b.dataset.action === 'quitter') this.closeDialog();
-      else if (b.dataset.action === 'son') G.audio.jouerExtrait(this.step.son);
+      else if (b.dataset.action === 'son') { if (G.audio.extrait) G.audio.stopExtrait(); else G.audio.jouerExtrait(this.sonActuel); }
     });
     this.$('panel-content').addEventListener('click', (e) => {
       const b = e.target.closest('[data-objet]');
       if (b) { this.renderCarnet(b.dataset.objet); this.$('panel').scrollTop = 0; }
     });
+    G.audio.surExtrait = () => this.majEcoute();
     this.$('btn-vertical').onclick = () => this.$('paysage').remove();
   },
 
@@ -92,9 +93,13 @@ G.ui = {
     this.$('compteur').textContent = G.state.objets.length + ' / ' + G.quests.total;
   },
 
-  // Charge les grands portraits de la scène avant qu'on en ait besoin
+  // Charge les grands portraits et les sons de la scène avant qu'on en ait besoin
   preload(map) {
     for (const p of map.pnj) new Image().src = G.src('portraits', p.sprite);
+    G.audio.precharger(map.pnj.flatMap((p) => p.dialogues.flatMap((d) => {
+      const t = G.TEXTES[d.cle];
+      return [t[4], ...t[3].map((e) => e.son)];
+    })));
   },
 
   // ----- Dialogues en plein écran -----
@@ -106,10 +111,10 @@ G.ui = {
   // Joue un dialogue de data/textes.js
   // apercu : vu depuis le mode édition, sans effet sur la partie (commence à l'étape « debut »)
   openScene(cle, apercu, debut = 0) {
-    const [nom, role, portrait, toutes] = G.TEXTES[cle];
+    const [nom, role, portrait, toutes, son] = G.TEXTES[cle];
     const etapes = G.reglages.pages(toutes);
     this.closePanel();
-    this.dialogState = { cle, nom, role, etapes, i: G.reglages.pages(toutes.slice(0, debut)).length };
+    this.dialogState = { cle, nom, role, son, etapes, i: G.reglages.pages(toutes.slice(0, debut)).length };
     if (apercu) { this.dialogState.apercu = JSON.stringify(G.state); G.state.objets = []; }
     const img = this.$('dialog-portrait').firstElementChild;
     img.src = G.src('portraits', portrait);
@@ -119,7 +124,26 @@ G.ui = {
     this.canQuit = !!apercu || cle !== 'intro' && cle !== 'fin' && !etapes.some((e) => e.aller);
     this.$('dialog-close').classList.toggle('hidden', !this.canQuit);
     this.$('dialog').classList.remove('hidden');
+    this.jouerSon(son); // un musicien joue dès qu'on lui parle
     this.showStep();
+  },
+
+  // ----- Le son de l'instrument -----
+  // Celui de la question affichée, sinon celui du personnage
+  get sonActuel() { return (this.step && this.step.son) || this.dialogState.son; },
+
+  // Sans reprendre au début s'il est déjà en train de jouer
+  jouerSon(id) {
+    if (id && !(G.audio.extrait && G.audio.extrait.id === id)) G.audio.jouerExtrait(id);
+  },
+
+  // Le bouton pour réécouter ou arrêter
+  majEcoute() {
+    const b = this.dialogState && this.$('dialog-body').querySelector('.ecouter');
+    if (!b) return;
+    b.innerHTML = G.audio.extrait
+      ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 4h12v12H4z"/></svg>Arrêter le son'
+      : '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3l12 7-12 7z"/></svg>Réécouter';
   },
 
   get step() { return this.dialogState.etapes[this.dialogState.i]; },
@@ -133,9 +157,13 @@ G.ui = {
   // Écrit le contenu du parchemin. compact = plus de place pour le texte sur téléphone
   fill(html, compact) {
     const st = this.dialogState, body = this.$('dialog-body');
-    G.audio.stopExtrait();
+    // Le son continue d'une page à l'autre, tant que c'est celui de la page affichée
+    const son = this.sonActuel;
+    if (G.audio.extrait && G.audio.extrait.id !== son) G.audio.stopExtrait();
     this.$('dialog').classList.toggle('compact', !!compact);
-    body.innerHTML = `<h2>${this.escape(st.nom)}<small>${this.escape(st.role)}</small></h2>${html}`;
+    body.innerHTML = `<h2>${this.escape(st.nom)}<small>${this.escape(st.role)}</small></h2>`
+      + (G.SONS[son] ? '<button class="ecouter" data-action="son"></button>' : '') + html;
+    this.majEcoute();
     body.scrollTop = 0;
     const go = body.querySelector('.go');
     if (go) go.focus({ preventScroll: true });
@@ -149,9 +177,9 @@ G.ui = {
       return this.fill(p(e) + this.bouton(suite ? 'Suivant' : 'Terminer', 'suivant'));
     }
     if (e.quiz) {
+      if (e.son !== st.son) this.jouerSon(e.son);
       const img = e.choix.some((c) => c[3]);
       return this.fill(p(e.quiz)
-        + (e.son ? '<button class="ecouter" data-action="son">Écouter l\'instrument</button>' : '')
         + `<div class="reponses ${img ? 'images' : ''}">` + e.choix.map(([texte, juste, , im], i) => !texte && !juste ? '' : // une mauvaise réponse vidée disparaît
           `<button data-reponse="${i}">${im ? `<img src="${G.src('objets', im)}" alt="">` : ''}<span>${this.escape(texte)}</span></button>`).join('') + '</div>', true);
     }
@@ -307,6 +335,7 @@ G.ui = {
         <summary>Crédits</summary>
         <p>Décors, personnages et idée originale : Côme.<br>
         Musiques : « La Rotta » et « Trotto », danses italiennes du XIVe siècle (enregistrements fournis par Côme).<br>
+        Sons des instruments et ambiance de la cité : fournis par Côme.<br>
         Textes sur les instruments et l’abbaye : professeurs de musique et d’histoire.<br>
         Polices : Cinzel (Natanael Gama) et EB Garamond (Georg Duffner, Octavio Pardo), licence SIL Open Font License.<br>
         Programmation : Claude (Anthropic).</p>

@@ -13,7 +13,7 @@ G.MAPS.banquet = {
   largeur: 1672,
   hauteur: 941,
   taillePersonnages: 150,
-  musique: { fichier: 'assets/music/trotto.mp3', style: 'banquet' }, // en attendant la musique du troubadour
+  musique: { son: 'trotto', style: 'banquet' }, // en attendant la musique du troubadour
   depart: [190, 560],
 
   marchable: [
