@@ -235,6 +235,7 @@ html, body {
 #dialog-fond { position: absolute; inset: -20px; background: center / cover; filter: blur(9px) brightness(.42); }
 #dialog-portrait { position: relative; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 #dialog-portrait img { height: 94%; filter: drop-shadow(0 0 30px rgba(0, 0, 0, .7)); }
+#dialog-portrait img.duo { height: auto; width: 94%; align-self: center; }
 #dialog-body {
   position: relative;
   align-self: center;

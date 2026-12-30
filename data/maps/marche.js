@@ -116,5 +116,12 @@ G.MAPS.marche = {
         { cle: 'aelis' },
       ],
     },
+    {
+      id: 'aristocrate', nom: "Damoiselle Blanche", role: "Noble", sprite: 'aristocrate_rose',
+      x: 420, y: 600,
+      dialogues: [
+        { cle: 'aristocrate' },
+      ],
+    },
   ],
 };

@@ -72,5 +72,12 @@ G.MAPS.eglise = {
         { cle: 'odon', quete: true },
       ],
     },
+    {
+      id: 'comtesse', nom: "La comtesse douairière", role: "Noble", sprite: 'comtesse',
+      x: 560, y: 610,
+      dialogues: [
+        { cle: 'comtesse' },
+      ],
+    },
   ],
 };

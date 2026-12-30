@@ -102,6 +102,7 @@ data/quests.js        l'ordre des quêtes, les extraits sonores
 assets/backgrounds/   les décors
 assets/sprites/       les personnages découpés (heros.png et heros_rouge.png = planches animées 3 x 5)
 assets/portraits/     les grands portraits des dialogues (même nom que le sprite)
+                      convives_*.png/webp : deux personnes assises sur un banc, vues ensemble
 assets/objets/        les images du carnet et des quiz
 assets/music/         tes musiques
 ```

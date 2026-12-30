@@ -111,7 +111,9 @@ G.ui = {
     this.closePanel();
     this.dialogState = { cle, nom, role, etapes, i: G.reglages.pages(toutes.slice(0, debut)).length };
     if (apercu) { this.dialogState.apercu = JSON.stringify(G.state); G.state.objets = []; }
-    this.$('dialog-portrait').firstElementChild.src = G.src('portraits', portrait);
+    const img = this.$('dialog-portrait').firstElementChild;
+    img.src = G.src('portraits', portrait);
+    img.classList.toggle('duo', portrait.startsWith('convives_')); // deux personnes sur un banc : image plus large
     this.$('dialog-fond').style.backgroundImage = `url(${G.MAPS[G.state.map].fond})`;
     // On ne peut pas esquiver l'introduction ni la colère du seigneur
     this.canQuit = !!apercu || cle !== 'intro' && cle !== 'fin' && !etapes.some((e) => e.aller);

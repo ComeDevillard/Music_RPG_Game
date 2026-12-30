@@ -221,10 +221,42 @@ G.TEXTES = {
     "Pardon, pardon ! Le vin du seigneur ne doit pas attendre."]],
   dame_cite: ["Dame Mathilde", "Dame de la cité", 'dame_cite', [
     "Nos musiciens font la renommée de la cité. Tends l'oreille, chacun a sa voix."]],
-  comtesse: ["La comtesse douairière", "Convive", 'comtesse', [
-    "J'ai connu bien des banquets, mais aucun n'avait d'aussi bons musiciens."]],
-  baron: ["Le baron", "Convive", 'baron', [
-    "Ha ! Un bon rôti, un bon vin et un air de luth : que demander de plus ?"]],
-  aristocrate: ["Damoiselle Blanche", "Convive", 'aristocrate_rose', [
-    "On m'a offert cette rose. Le troubadour y verrait sûrement un poème."]],
+  // Parties prendre l'air, acheter ou prier (haute cour, église, marché)
+  comtesse: ["La comtesse douairière", "Noble", 'comtesse', [
+    "Je viens prier ici avant chaque fête. Le chant des moines m'apaise plus que tous les luths du château."]],
+  baron: ["Le baron", "Noble", 'baron', [
+    "Ouf ! Trois plats de rôti, déjà… Je prends l'air un moment avant d'y retourner. On entend le luth jusqu'ici !"]],
+  aristocrate: ["Damoiselle Blanche", "Noble", 'aristocrate_rose', [
+    "Je cherche un ruban pour aller avec ma rose. Avec la farandole, impossible de choisir : j'ai trop envie de danser !"]],
+  // Les convives attablés (salle du banquet)
+  foulques_remi: ["Foulques et Rémi", "Convives", 'convives_discussion', [
+    "Foulques : Je te dis que la vielle sonne mieux que le rebec !",
+    "Rémi : Tu dis ça parce que ta sœur en joue ! Demandons à la demoiselle, elle est musicienne."]],
+  hermine_enguerrand: ["Hermine et Enguerrand", "Convives nobles", 'convives_nobles_dos', [
+    "Hermine : À la santé des musiciens ! Sans eux, on n'entendrait que des gens mâcher.",
+    "Enguerrand : Mmf… Exactement. Passe-moi donc le pain."]],
+  gauvain_isaure: ["Gauvain et Isaure", "Convives nobles", 'convives_nobles_cape', [
+    "Gauvain : Cette cuisse de volaille est une merveille !",
+    "Isaure : Chut ! Mangez moins fort, je n'entends plus le psaltérion."]],
+  josselin_gontran: ["Josselin et Gontran", "Convives", 'convives_rire', [
+    "Josselin : … et là, l'âne s'est mis à chanter plus juste que le ménestrel !",
+    "Gontran : HA HA HA ! Arrête, Josselin, j'ai mal au ventre !"]],
+  duc_duchesse: ["Le duc et la duchesse", "Invités d’honneur", 'convives_nobles_face', [
+    "Le duc : Hmm ? Je mange, demoiselle. Revenez au dessert.",
+    "La duchesse : Pardonnez-lui. Nous avons fait trois jours de route pour entendre ce troubadour."]],
+  ysabel_flore: ["Ysabel et Flore", "Convives", 'convives_amies', [
+    "Ysabel : Goûte cette poire, Flore, elle vient du verger de Marthe.",
+    "Flore : Elle est si mûre ! On n'en trouve pas de meilleure au marché."]],
+  helvise_odeline: ["Helvise et Odeline", "Convives", 'convives_banc_bleue_verte', [
+    "Odeline : Bravo ! Encore un air ! Je pourrais applaudir toute la nuit !",
+    "Helvise : Et moi, à force de chanter, j'ai la gorge sèche."]],
+  gilles_thierry: ["Gilles et le vieux Thierry", "Convives", 'convives_pain_coupe', [
+    "Thierry : Je lève ma coupe au seigneur, et à la flûte d'Alix !",
+    "Gilles : Moi, je lève mon pain. Ça compte aussi, non ?"]],
+  oriane_beatrix: ["Oriane et Béatrix", "Convives", 'convives_reveuses', [
+    "Béatrix : Écoute ces vers… Le troubadour chante l'amour comme personne !",
+    "Oriane : Il chante surtout très longtemps. Quand est-ce qu'on danse ?"]],
+  aude_mahaut: ["Dame Aude et Mahaut", "Convives", 'convives_confidence', [
+    "Aude : Psst, Mahaut… Tu as vu cette robe rouge ? De la vraie soie !",
+    "Mahaut : Hi hi ! Personne ici ne la connaît. D'où peut-elle bien venir ?"]],
 };

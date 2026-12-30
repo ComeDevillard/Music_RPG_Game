@@ -2,7 +2,7 @@
 
 | Élément | Auteur / source | Licence |
 | --- | --- | --- |
-| Décors (8 scènes) et personnages (héros + 42 autres personnages) | Images fournies par Côme | Utilisées avec l'accord de Côme |
+| Décors (8 scènes) et personnages (héros, 42 personnages et 11 duos de convives) | Images fournies par Côme | Utilisées avec l'accord de Côme |
 | Musique « La Rotta » (place du marché) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
 | Musique « Trotto » (salle du banquet) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
 | Ambiance (vent, oiseaux) et musique de l'église | Fabriquées par le navigateur | Aucun enregistrement |

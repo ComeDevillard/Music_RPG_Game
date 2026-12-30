@@ -67,5 +67,12 @@ G.MAPS.haute_cour = {
         { cle: 'yvain', quete: true },
       ],
     },
+    {
+      id: 'baron', nom: "Le baron", role: "Noble", sprite: 'baron',
+      x: 1330, y: 560, flip: true,
+      dialogues: [
+        { cle: 'baron' },
+      ],
+    },
   ],
 };
