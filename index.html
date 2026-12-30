@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2b2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Le Village des Mélodies</title>
+  <!-- Polices libres (SIL Open Font License) : Cinzel pour les titres, EB Garamond pour le texte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Le monde du jeu est dessiné dans ce canvas -->
+  <canvas id="game"></canvas>
+
+  <!-- Nom de la zone et quête en cours (en haut à gauche) -->
+  <div class="hud-label"><div id="zone-label"></div><div id="objectif"></div></div>
+
+  <!-- Les 3 pictos de l'interface (en haut à droite) -->
+  <div id="hud-buttons">
+    <button id="btn-carnet" title="Carnet (M)" aria-label="Carnet des trouvailles"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6 4h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H6z"/><path d="M11 4v24M16 11h7M16 16h7" stroke="#3a2412" stroke-width="2"/></svg><span id="compteur"></span></button>
+    <button class="hud-btn" id="btn-map" title="Carte (C)" aria-label="Carte"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8l7-3 10 3 7-3v19l-7 3-10-3-7 3z" fill="currentColor" opacity=".9"/><path d="M11 5v19M21 8v19" stroke="#3a2412" stroke-width="1.4"/><path d="M14 14l3 3m0-3l-3 3" stroke="#7a1f1f" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button class="hud-btn" id="btn-settings" title="Paramètres (P)" aria-label="Paramètres"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M14 3h4l.8 3.4 2.4 1 3-1.8 2.8 2.8-1.8 3 1 2.4L29 14v4l-3.4.8-1 2.4 1.8 3-2.8 2.8-3-1.8-2.4 1L18 29h-4l-.8-3.4-2.4-1-3 1.8-2.8-2.8 1.8-3-1-2.4L3 18v-4l3.4-.8 1-2.4-1.8-3 2.8-2.8 3 1.8 2.4-1z"/><circle cx="16" cy="16" r="4.5" fill="#3a2412"/></svg></button>
+  </div>
+
+  <!-- Joystick tactile (affiché seulement sur écran tactile) -->
+  <div id="joystick" class="hidden">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <!-- Bannière qui affiche le nom de la zone en grand quand on y entre -->
+  <div id="zone-banner"></div>
+
+  <!-- Petits messages temporaires -->
+  <div id="toasts"></div>
+
+  <!-- Dialogue en plein écran : grand portrait et texte (rempli par src/ui.js) -->
+  <div id="dialog" class="hidden" role="dialog" aria-modal="true" aria-label="Dialogue">
+    <div id="dialog-fond"></div>
+    <div id="dialog-portrait"><img alt=""></div>
+    <div id="dialog-body" class="parchment framed"></div>
+    <button id="dialog-close" aria-label="Quitter le dialogue">✕</button>
+  </div>
+
+  <!-- Fenêtre générique (carnet, carte, paramètres) -->
+  <div id="panel-backdrop" class="hidden">
+    <div id="panel" class="parchment framed" role="dialog">
+      <button id="panel-close" aria-label="Fermer">✕</button>
+      <h2 id="panel-title"></h2>
+      <div id="panel-content"></div>
+    </div>
+  </div>
+
+  <!-- Écran titre : il faut toucher l'écran pour que le son puisse démarrer (obligatoire sur smartphone) -->
+  <div id="title-screen">
+    <div class="title-box parchment framed">
+      <h1>Le Village des Mélodies</h1>
+      <p class="subtitle">Une balade musicale au cœur d'un village médiéval</p>
+      <div class="title-rule"></div>
+      <button id="btn-play">Jouer</button>
+      <p class="hint" id="title-hint">Chargement…</p>
+    </div>
+  </div>
+
+  <!-- Conseil sur téléphone tenu à la verticale (affiché par le CSS) -->
+  <div id="paysage" role="dialog" aria-label="Conseil d'affichage">
+    <svg viewBox="0 0 120 90" aria-hidden="true"><g class="tel"><rect x="42" y="13" width="36" height="64" rx="6" fill="#22160b" stroke="#e6c77d" stroke-width="3"/><circle cx="60" cy="70" r="2.500" fill="#e6c77d"/></g></svg>
+    <h2>Tourne ton téléphone</h2>
+    <p>Le jeu est bien plus agréable en format paysage. Si l'écran ne tourne pas, désactive le verrouillage de la rotation.</p>
+    <button id="btn-vertical" class="btn">Continuer en vertical</button>
+  </div>
+
+  <!-- Fondu noir pendant les changements de zone -->
+  <div id="fade"></div>
+
+  <!-- Les scripts, dans l'ordre (pas besoin d'outil de compilation) -->
+  <script src="src/engine/geometry.js"></script>
+  <script src="src/engine/pathfinding.js"></script>
+  <script src="src/engine/input.js"></script>
+  <script src="data/textes.js"></script>
+  <script src="data/quests.js"></script>
+  <script src="data/maps/devant_chateau.js"></script>
+  <script src="data/maps/rue.js"></script>
+  <script src="data/maps/marche.js"></script>
+  <script src="data/maps/abbaye.js"></script>
+  <script src="data/maps/eglise.js"></script>
+  <script src="data/maps/entree_haute_cour.js"></script>
+  <script src="data/maps/haute_cour.js"></script>
+  <script src="data/maps/banquet.js"></script>
+  <script src="data/reglages.js"></script>
+  <script src="src/reglages.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/quests.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/scenes/world.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

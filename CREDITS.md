@@ -1,0 +1,16 @@
+# Crédits
+
+| Élément | Auteur / source | Licence |
+| --- | --- | --- |
+| Décors (8 scènes) et personnages (héros, 42 personnages et 11 duos de convives) | Images fournies par Côme | Utilisées avec l'accord de Côme |
+| Musique « La Rotta » (place du marché) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
+| Musique « Trotto » (salle du banquet) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
+| Ambiance (vent, oiseaux) et musique de l'église | Fabriquées par le navigateur | Aucun enregistrement |
+| Textes sur les instruments et l'abbaye | D'après les professeurs de musique et d'histoire, transmis par Côme | Utilisés avec l'accord de Côme |
+| Poème du troubadour | Écrit pour le jeu, d'après « Can vei la lauzeta mover » de Bernard de Ventadour (XIIe siècle) | Œuvre d'origine dans le domaine public |
+| Police Cinzel | Natanael Gama, via Google Fonts | SIL Open Font License 1.1 |
+| Police EB Garamond | Georg Duffner et Octavio Pardo, via Google Fonts | SIL Open Font License 1.1 |
+| Interface (cadres, boutons, icônes) | Dessinée en CSS et SVG pour ce jeu | Aucune image externe |
+| Code du jeu | Écrit avec Claude (Anthropic) | — |
+
+Aucun pack d'interface d'itch.io n'est utilisé pour l'instant. Si un pack est ajouté, il faudra l'inscrire ici avec son auteur, son lien et sa licence.

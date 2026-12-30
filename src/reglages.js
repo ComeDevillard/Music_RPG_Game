@@ -1,0 +1,164 @@
+// ============================================================
+//  Applique les réglages du mode édition (data/reglages.js)
+//  par-dessus les scènes et les textes d'origine.
+// ============================================================
+window.G = window.G || {};
+
+G.reglages = {
+  origine: null, // copie des données avant tout réglage (texte JSON)
+  base: null,    // la même, lisible
+  images: {},
+
+  vide() { return { format: 1, persos: {}, textes: {}, images: {} }; },
+
+  // Copie d'un réglage (les images, très longues, ne sont pas recopiées)
+  copie(r) {
+    const c = this.vide();
+    for (const k in (r && r.persos) || {}) c.persos[k] = { ...r.persos[k] };
+    Object.assign(c.textes, r && r.textes);
+    Object.assign(c.images, r && r.images);
+    return c;
+  },
+
+  // Réunit des changements faits à partir de « avant » avec le jeu actuel :
+  // ce qui a été changé gagne, tout le reste suit le jeu actuel.
+  // conflits : ce qui a aussi changé dans le jeu entre-temps.
+  fusionner(avant, changes, actuel) {
+    const r = this.copie(actuel), a = this.copie(avant), b = this.copie(changes), conflits = [];
+    const pareil = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    const reunir = (res, x, y, chemin) => {
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+        if (pareil(x[k], y[k]) || pareil(res[k], y[k])) continue;
+        if (!pareil(res[k], x[k])) conflits.push(chemin + k);
+        if (y[k] === undefined) delete res[k]; else res[k] = y[k];
+      }
+    };
+    for (const k of new Set([...Object.keys(a.persos), ...Object.keys(b.persos)])) {
+      // un personnage ajouté puis supprimé disparaît en entier, les autres se comparent réglage par réglage
+      if (!b.persos[k] && a.persos[k] && a.persos[k].ajoute) { delete r.persos[k]; continue; }
+      const p = r.persos[k] || (r.persos[k] = {});
+      reunir(p, a.persos[k] || {}, b.persos[k] || {}, k + '.');
+      if (!Object.keys(p).length) delete r.persos[k];
+    }
+    reunir(r.textes, a.textes, b.textes, '');
+    reunir(r.images, a.images, b.images, 'image ');
+    return { r, conflits };
+  },
+
+  appliquer(r) {
+    if (!this.origine) {
+      const pnj = {};
+      for (const id in G.MAPS) pnj[id] = G.MAPS[id].pnj;
+      this.origine = JSON.stringify({ pnj, TEXTES: G.TEXTES, OBJETS: G.OBJETS, BUTS: G.BUTS });
+      this.base = JSON.parse(this.origine);
+      this.indispensables = this.trouverIndispensables();
+    }
+    const d = JSON.parse(this.origine);
+    this.images = r.images || {};
+
+    for (const cle in r.persos || {}) {
+      const p = r.persos[cle], [scene, id] = cle.split('.');
+      const liste = d.pnj[scene];
+      if (!liste) { console.warn('Réglage ignoré, scène inconnue :', cle); continue; }
+      if (p.ajoute) {
+        liste.push({ ...p, id, dialogues: p.texte && p.texte.trim() ? [{ cle }] : [] });
+        d.TEXTES[cle] = [p.nom, p.role, p.portrait || p.sprite, [p.texte || '']];
+        continue;
+      }
+      const i = liste.findIndex((x) => x.id === id);
+      if (i < 0) { console.warn('Réglage ignoré, personnage inconnu :', cle); continue; }
+      if (p.supprime && !this.indispensables.has(cle)) { liste.splice(i, 1); continue; }
+      const n = liste[i], avant = { ...n };
+      for (const k of ['x', 'y', 'flip', 'taille', 'sprite', 'nom', 'role']) if (p[k] !== undefined) n[k] = p[k];
+      // Le nom, le rôle et le portrait suivent dans ses dialogues
+      for (const { cle: c } of n.dialogues) {
+        const t = d.TEXTES[c], o = this.base.TEXTES[c];
+        if (o[0] === avant.nom) {
+          if (p.nom !== undefined) t[0] = p.nom;
+          if (p.role !== undefined) t[1] = p.role;
+        }
+        if (o[2] === avant.sprite) t[2] = p.portrait || n.sprite;
+      }
+    }
+
+    for (const chemin in r.textes || {}) {
+      const [o, k] = this.trouver(d, chemin);
+      if (o) o[k] = r.textes[chemin];
+      else console.warn('Réglage ignoré, texte inconnu :', chemin);
+    }
+
+    for (const id in d.pnj) G.MAPS[id].pnj = d.pnj[id];
+    G.TEXTES = d.TEXTES;
+    G.OBJETS = d.OBJETS;
+    G.BUTS = d.BUTS;
+  },
+
+  // "renaud.1.choix.0.2" -> [objet, clé] à lire ou à changer dans les données d
+  trouver(d, chemin) {
+    const [a, b, ...suite] = chemin.split('.');
+    if (a === 'OBJETS') {
+      const k = suite.length ? { nom: 0, image: 3 }[suite[0]] : 2;
+      return d.OBJETS[b] && k !== undefined ? [d.OBJETS[b], k] : [];
+    }
+    if (a === 'BUTS') return d.BUTS[b] ? [d.BUTS[b], 'texte'] : [];
+    const t = d.TEXTES[a];
+    if (!t) return [];
+    if (b === 'portrait') return [t, 2];
+    let o = t[3], k = b;
+    for (const s of suite) {
+      o = o[k];
+      k = s;
+      if (!o || typeof o !== 'object') return [];
+    }
+    return k in o || k === 'image' || k === '3' ? [o, k] : [];
+  },
+
+  lire(d, chemin) {
+    const [o, k] = this.trouver(d, chemin);
+    return (o && o[k]) || '';
+  },
+
+  // Les personnages dont l'histoire a besoin : ils donnent un élément,
+  // ouvrent une porte ou font avancer une quête. On ne peut pas les supprimer.
+  trouverIndispensables() {
+    const drapeaux = new Set(), ids = new Set();
+    const note = (si) => (si || []).forEach((c) => { const m = c.match(/^!?flag:(.+)/); if (m) drapeaux.add(m[1]); });
+    G.BUTS.forEach((b) => note(b.si));
+    for (const s in G.MAPS) {
+      for (const e of G.MAPS[s].sorties) {
+        note(e.si);
+        if (e.scene) note(e.scene.si);
+        if (e.gardien) ids.add(s + '.' + e.gardien);
+      }
+    }
+    for (let avant = -1; avant !== ids.size + drapeaux.size;) {
+      avant = ids.size + drapeaux.size;
+      for (const s in G.MAPS) {
+        for (const p of G.MAPS[s].pnj) {
+          const utile = ids.has(s + '.' + p.id)
+            || p.dialogues.some((x) => drapeaux.has(x.cle) || G.TEXTES[x.cle][3].some((e) => e.gain));
+          if (!utile) continue;
+          ids.add(s + '.' + p.id);
+          p.dialogues.forEach((x) => note(x.si));
+        }
+      }
+    }
+    return ids;
+  },
+
+  // Une ligne vide dans une réplique = une page de plus dans le dialogue.
+  // Une réplique vidée disparaît.
+  pages(etapes) {
+    return etapes.flatMap((e) => (typeof e === 'string' ? e.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) : [e]));
+  },
+};
+
+// Adresse d'une image : une image ajoutée dans le mode édition, ou un fichier du jeu
+G.src = (dossier, nom) => {
+  const perso = G.reglages.images[nom];
+  return /^(data:image\/(webp|png|jpeg);base64,[\w+/=]+|assets\/[\w./-]+)$/.test(perso || '')
+    ? perso
+    : `assets/${dossier}/${encodeURIComponent(nom)}.${dossier === 'sprites' ? 'png' : 'webp'}`;
+};
+
+G.reglages.appliquer(G.REGLAGES);

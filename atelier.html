@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Atelier</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    form { width: min(90vw, 430px); }
+    h1 { margin: 0 0 8px; font: 700 30px var(--title); color: var(--wood); }
+    form p, form label { font-size: 19px; }
+    input { width: 100%; margin: 6px 0 16px; padding: 12px; border: 1px solid var(--wood); border-radius: 4px; background: #fffaf0; font: 600 21px var(--text); text-align: center; }
+    input:focus-visible, button:focus-visible { outline: 3px solid var(--wine); outline-offset: 2px; }
+    #erreur { min-height: 1.4em; margin: 14px 0 0; color: var(--wine); }
+  </style>
+</head>
+<body>
+  <div id="title-screen">
+    <form class="title-box parchment framed">
+      <h1>Atelier</h1>
+      <p>Cette page est réservée aux personnes qui préparent le jeu.</p>
+      <label for="code">Code d'accès</label>
+      <input id="code" type="password" autocomplete="current-password" required autofocus>
+      <button id="btn-play">Ouvrir</button>
+      <p id="erreur" role="alert"></p>
+    </form>
+  </div>
+  <script>
+    // Le programme de l'atelier (atelier.json) est chiffré avec le code.
+    // Aucun code n'est écrit ici : un mauvais code ne déchiffre rien.
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const octets = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const RETENU = 'village-melodies-atelier';
+
+      async function dechiffrer(code) {
+        const a = await (await fetch('atelier.json', { cache: 'no-cache' })).json();
+        const net = code.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(net), 'PBKDF2', false, ['deriveKey']);
+        const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: octets(a.sel), iterations: a.tours }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: octets(a.iv) }, cle, octets(a.donnees)).catch(() => null);
+        return clair && new TextDecoder().decode(clair);
+      }
+
+      // Ouvre le jeu à la place de cette page, avec l'atelier en plus
+      async function ouvrir(programme) {
+        const url = URL.createObjectURL(new Blob([programme], { type: 'text/javascript' }));
+        const html = (await (await fetch('index.html', { cache: 'no-cache' })).text())
+          .replace('<title>Le Village des Mélodies</title>', '<title>Atelier du village</title><meta name="robots" content="noindex, nofollow">')
+          .replace('<script src="src/main.js">', () => `<script src="${url}"><\/script><script src="src/main.js">`);
+        document.open();
+        document.write(html);
+        document.close();
+      }
+
+      async function essayer(code, silencieux) {
+        const b = $('btn-play');
+        b.disabled = true;
+        $('erreur').textContent = '';
+        try {
+          const p = await dechiffrer(code);
+          if (p) {
+            try { sessionStorage.setItem(RETENU, code); } catch (e) { /* on redemandera le code */ }
+            return await ouvrir(p);
+          }
+          if (!silencieux) $('erreur').textContent = "Ce code n'est pas le bon.";
+        } catch (e) {
+          $('erreur').textContent = "L'atelier n'a pas pu se charger. Vérifie ta connexion et réessaie.";
+        }
+        b.disabled = false;
+        $('code').select();
+      }
+
+      document.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); essayer($('code').value); });
+      // Le code reste valable tant que cet onglet est ouvert
+      let retenu = null;
+      try { retenu = sessionStorage.getItem(RETENU); } catch (e) { /* rien */ }
+      if (retenu) essayer(retenu, true);
+    })();
+  </script>
+</body>
+</html>
