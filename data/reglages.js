@@ -31,9 +31,9 @@ G.REGLAGES = {
       "flip": true,
       "taille": 1,
       "sprite": "vieil_homme",
-      "nom": "Nouveau personnage",
-      "role": "Habitant",
-      "texte": "Bonjour !"
+      "nom": "Le vieux Gaubert",
+      "role": "Ancien ménestrel",
+      "texte": "Ah, la jeunesse ! Moi aussi, j'ai joué dans cette cité, du temps où j'avais encore des dents pour souffler dans une flûte.\n\nLe garde a l'air sévère, mais il aime la musique. Ici, un ami musicien ouvre plus de portes qu'une bourse pleine."
     },
     "rue.margot": {
       "x": 953,
