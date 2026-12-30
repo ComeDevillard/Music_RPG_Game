@@ -109,7 +109,7 @@ G.world = {
     this.npcs = this.map.pnj
       .filter((p) => G.quests.check(p.visibleSi))
       .map((p) => {
-        const c = new G.Character({ ...p, height: size });
+        const c = new G.Character({ ...p, height: size * (p.taille || 1) });
         c.data = p;
         return c;
       });
@@ -192,7 +192,7 @@ G.world = {
     p.path = null;
     p.target = null;
     p.face(npc.x - p.x, npc.y - p.y);
-    npc.flip = p.x < npc.x; // le PNJ se tourne vers le héros
+    if (!npc.data.fixe) npc.flip = p.x < npc.x; // le PNJ se tourne vers le héros
     G.ui.openDialog(npc);
   },
 

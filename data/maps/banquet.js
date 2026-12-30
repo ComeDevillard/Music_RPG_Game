@@ -1,7 +1,7 @@
 // ============================================================
 //  SCÈNE : Salle du banquet
-//  Personnages encore à venir : le seigneur et sa dame, le
-//  troubadour, les convives.
+//  Le seigneur et sa dame sont assis derrière la table d'honneur,
+//  les convives derrière la grande table du fond.
 // ============================================================
 G.MAPS = G.MAPS || {};
 
@@ -29,6 +29,13 @@ G.MAPS.banquet = {
     [[1562, 755], [1640, 755], [1640, 808], [1562, 808]],
   ],
 
+  premierPlan: [
+    // la grande table du fond (cache les jambes des convives)
+    { base: 300, forme: [[262, 212], [1278, 212], [1300, 325], [1285, 330], [1270, 312], [262, 318], [250, 330], [244, 322]] },
+    // la table d'honneur (devant le seigneur et sa dame)
+    { base: 700, forme: [[1324, 283], [1432, 283], [1446, 372], [1478, 487], [1494, 490], [1521, 655], [1410, 690], [1394, 600], [1380, 604], [1334, 455], [1338, 400], [1308, 388]] },
+  ],
+
   sorties: [
     { x: 10, y: 475, w: 60, h: 160, vers: 'haute_cour', arrivee: [500, 238], nom: 'Haute cour' },
   ],
@@ -36,16 +43,16 @@ G.MAPS.banquet = {
   pnj: [
     {
       id: 'tibo', nom: 'Tibo', role: 'Bouffon', sprite: 'bouffon',
-      x: 700, y: 520,
+      x: 420, y: 600,
       dialogues: [
         { texte: ['Hé hé ! Sais-tu pourquoi les musiciens n’ont jamais froid ?', '… Parce qu’ils ont toujours des notes « chaudes » ! Hi hi hi !'] },
       ],
     },
     {
       id: 'renaud', nom: 'Renaud', role: 'Ménestrel', sprite: 'tambourin_cape',
-      x: 960, y: 500, musicien: true, flip: true,
+      x: 420, y: 450, musicien: true,
       dialogues: [
-        { texte: ['Bienvenue au banquet du seigneur ! Le troubadour ne va pas tarder à déclamer son poème.'] },
+        { texte: ['Bienvenue au banquet du seigneur ! Écoute le troubadour : il déclame son poème.'] },
       ],
     },
     {
@@ -53,6 +60,132 @@ G.MAPS.banquet = {
       x: 1230, y: 460, flip: true,
       dialogues: [
         { texte: ['Pardon, pardon ! Le vin du seigneur ne doit pas attendre.'] },
+      ],
+    },
+    {
+      id: 'troubadour', nom: "Le troubadour", role: "Poète et musicien", sprite: 'troubadour',
+      x: 830, y: 570, musicien: true,
+      dialogues: [
+        {
+          texte: [
+            "Approchez, nobles gens ! Mes vers parlent d'amour, de courage et de courtoisie.",
+            "Un troubadour est à la fois poète et musicien : il écrit les paroles et compose la mélodie.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'luth', nom: "Aymeric", role: "Joueur de luth", sprite: 'luth',
+      x: 610, y: 530, musicien: true,
+      dialogues: [
+        {
+          texte: [
+            "Voici le luth : une caisse ronde en forme de poire et des cordes que je pince avec une plume.",
+            "Il descend de l'oud, un instrument du monde arabe.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'psalterion', nom: "Éléonore", role: "Joueuse de psaltérion", sprite: 'psalterion',
+      x: 720, y: 465, musicien: true,
+      dialogues: [
+        {
+          texte: [
+            "Le psaltérion est une caisse de bois plate, tendue de nombreuses cordes.",
+            "Je les pince avec une plume dans chaque main.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'rebec', nom: "Guilhem", role: "Joueur de rebec", sprite: 'rebec',
+      x: 940, y: 465, musicien: true, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "Le rebec a une forme de poire et trois cordes. Je les frotte avec un archet.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'flute', nom: "Alix", role: "Joueuse de flûte", sprite: 'flute',
+      x: 1050, y: 530, musicien: true, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "Ma flûte est taillée dans un seul morceau de bois. Je souffle dans le bec et mes doigts bouchent les trous.",
+          ],
+        },
+      ],
+    },
+    // à la table d'honneur
+    {
+      id: 'dame_cite', nom: "Dame Mathilde", role: "Dame de la cité", sprite: 'dame_cite',
+      x: 1510, y: 464, taille: 1.3, fixe: true, ombre: false,
+      dialogues: [
+        {
+          texte: [
+            "Nos musiciens font la renommée de la cité. Tends l'oreille, chacun a sa voix.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'seigneur_cite', nom: "Le seigneur de la cité", role: "Maître des lieux", sprite: 'seigneur_cite',
+      x: 1538, y: 588, taille: 1.66, fixe: true, ombre: false,
+      dialogues: [
+        {
+          texte: [
+            "Mange, bois et écoute ! Ici, nulle fête sans musique.",
+          ],
+        },
+      ],
+    },
+    // les convives
+    {
+      id: 'comtesse', nom: "La comtesse douairière", role: "Convive", sprite: 'comtesse',
+      x: 470, y: 288,
+      dialogues: [
+        {
+          texte: [
+            "J'ai connu bien des banquets, mais aucun n'avait d'aussi bons musiciens.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'chevalier_parchemin', nom: "Messire Yvain", role: "Chevalier de cour", sprite: 'chevalier_parchemin',
+      x: 570, y: 288,
+      dialogues: [
+        {
+          texte: [
+            "J'ai apporté un parchemin : j'essaie d'écrire des vers, moi aussi.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'baron', nom: "Le baron", role: "Convive", sprite: 'baron',
+      x: 790, y: 288,
+      dialogues: [
+        {
+          texte: [
+            "Ha ! Un bon rôti, un bon vin et un air de luth : que demander de plus ?",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'aristocrate', nom: "Damoiselle Blanche", role: "Convive", sprite: 'aristocrate_rose',
+      x: 890, y: 288, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "On m'a offert cette rose. Le troubadour y verrait sûrement un poème.",
+          ],
+        },
       ],
     },
   ],

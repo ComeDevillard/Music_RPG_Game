@@ -52,5 +52,17 @@ G.MAPS.abbaye = {
         { texte: ['Par pitié, ayez quelque charité pour un pauvre pèlerin. Une humble pièce pour remplir mon escarcelle, et que le Bon Dieu vous le rende au centuple !'] },
       ],
     },
+    {
+      id: 'ancelin', nom: "Ancelin", role: "Pèlerin", sprite: 'vieil_homme_baton',
+      x: 1130, y: 640, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "J'ai marché de longs jours pour prier dans cette église.",
+            "À l'intérieur, le chant des moines fait oublier la fatigue.",
+          ],
+        },
+      ],
+    },
   ],
 };

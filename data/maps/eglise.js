@@ -55,5 +55,41 @@ G.MAPS.eglise = {
         },
       ],
     },
+    {
+      id: 'frere_benoit', nom: "Frère Benoît", role: "Moine", sprite: 'moine_vieux',
+      x: 1240, y: 560,
+      dialogues: [
+        {
+          texte: [
+            "Bonjour cher pèlerin. Soyez le bienvenu dans la maison de Dieu.",
+            "Nous sommes des moines, nous passons notre vie à prier 6h par jour pour le monde et votre âme.",
+            "Nous travaillons aussi la terre et nous aimons composer une musique pour Dieu : le chant grégorien.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'frere_colomban', nom: "Frère Colomban", role: "Jeune moine", sprite: 'moine_jeune',
+      x: 420, y: 720,
+      dialogues: [
+        {
+          texte: [
+            "Je serre mon bréviaire contre moi : ce livre contient les prières et les chants de toute l'année.",
+          ],
+        },
+      ],
+    },
+    // dans le chœur, derrière la clôture
+    {
+      id: 'frere_odon', nom: "Frère Odon", role: "Chantre", sprite: 'moine_chantre',
+      x: 75, y: 640, fixe: true,
+      dialogues: [
+        {
+          texte: [
+            "(Il chante un psaume en latin, les yeux sur son livre. Il ne t'entend pas.)",
+          ],
+        },
+      ],
+    },
   ],
 };

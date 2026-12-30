@@ -8,9 +8,8 @@ window.G = window.G || {};
 
 G.backgrounds = {};
 
-G.SPRITE_NAMES = ['heros', 'artisan_bordeaux', 'bouffon', 'chalemie', 'chevalier_bleu', 'chevalier_lion', 'cornemuse_plume',
-  'cornemuse', 'marchande_fruits', 'marchand_tissus', 'habitante_olive', 'habitante_panier', 'apprenti', 'tambour',
-  'tambourin', 'tambourin_cape', 'aubergiste', 'vieil_homme'];
+// Le héros + toutes les images utilisées par les personnages des scènes
+G.SPRITE_NAMES = [...new Set(['heros', ...Object.values(G.MAPS).flatMap((m) => m.pnj.map((p) => p.sprite))])];
 
 function loadImage(src) {
   return new Promise((resolve) => {

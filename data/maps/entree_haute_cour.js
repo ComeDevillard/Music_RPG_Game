@@ -41,5 +41,38 @@ G.MAPS.entree_haute_cour = {
         { texte: ['Salutations ! Derrière cette porte se trouve la haute cour de notre seigneur.', 'Un grand banquet se prépare au logis seigneurial.'] },
       ],
     },
+    {
+      id: 'garde_gauche', nom: "Garin", role: "Garde du château", sprite: 'garde_lion',
+      x: 715, y: 395,
+      dialogues: [
+        {
+          texte: [
+            "Le seigneur reçoit ce soir. Tiens-toi bien dans la haute cour.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'garde_droite', nom: "Renier", role: "Garde du château", sprite: 'garde_lion',
+      x: 950, y: 395, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "On n'entre pas l'arme à la main dans la haute cour !",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'garde_capitaine', nom: "Hugues", role: "Capitaine des gardes", sprite: 'garde_lion',
+      x: 610, y: 450,
+      dialogues: [
+        {
+          texte: [
+            "Trois gardes à cette porte, jour et nuit : c'est l'ordre du seigneur.",
+          ],
+        },
+      ],
+    },
   ],
 };

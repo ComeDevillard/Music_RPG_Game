@@ -8,7 +8,7 @@ G.sprites = {}; // images chargées : G.sprites.aubergiste, G.sprites.heros…
 // Planches animées : taille d'une image (fw x fh) dans la planche.
 // Lignes du héros : 0 = face (bas), 1 = profil gauche, 2 = 3/4 bas-gauche,
 // 3 = 3/4 haut-gauche, 4 = dos (haut). Vers la droite, on retourne l'image.
-// Les images des PNJ regardent toutes vers la droite.
+// Les images des PNJ regardent vers la droite (sauf ceux qui sont assis : fixe: true).
 G.SHEETS = {
   heros: { fw: 140, fh: 240 },
 };
@@ -23,6 +23,7 @@ G.Character = class {
     this.t = Math.random() * 10; // temps pour les animations
     this.moving = false;
     this.musician = !!opts.musicien;
+    this.shadow = opts.ombre !== false;
   }
 
   get img() { return G.sprites[this.sprite]; }
@@ -50,13 +51,15 @@ G.Character = class {
   draw(ctx) {
     const img = this.img;
     const w = this.width, h = this.height;
-    // Ombre au sol
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(this.x, this.y - 2, w * 0.38, h * 0.07, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    // Ombre au sol (sauf ombre: false, pour les personnages assis)
+    if (this.shadow) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(this.x, this.y - 2, w * 0.38, h * 0.07, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Petite animation : rebond quand on marche, respiration à l'arrêt,
     // et les musiciens dansent en rythme

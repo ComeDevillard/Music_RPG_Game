@@ -2,7 +2,6 @@
 //  SCÈNE : Place du marché
 //  Les ménestrels jouent « La Rotta ». Chacun présente son
 //  instrument (textes du professeur de musique).
-//  Il manque encore le joueur de vielle à roue.
 // ============================================================
 G.MAPS = G.MAPS || {};
 
@@ -14,7 +13,7 @@ G.MAPS.marche = {
   hauteur: 941,
   taillePersonnages: 120,
   musique: { fichier: 'assets/music/la-rotta.mp3', style: 'marche' }, // style = remplacement si le fichier manque
-  depart: [860, 620],
+  depart: [865, 640],
 
   marchable: [
     [
@@ -41,28 +40,28 @@ G.MAPS.marche = {
   pnj: [
     {
       id: 'jehan', nom: 'Jehan', role: 'Joueur de chalémie', sprite: 'chalemie',
-      x: 690, y: 560, musicien: true,
+      x: 640, y: 600, musicien: true,
       dialogues: [
         { texte: ["Voici ma chalémie, l'ancêtre du hautbois.", "C'est un instrument à vent en bois, au son très puissant. C'est moi qui joue la mélodie !"] },
       ],
     },
     {
       id: 'mathis', nom: 'Mathis', role: 'Joueur de tambour', sprite: 'tambour',
-      x: 810, y: 520, musicien: true,
+      x: 750, y: 545, musicien: true,
       dialogues: [
         { texte: ['Mon tambour a une peau de chèvre tendue par des cordes. Je la frappe avec des baguettes.', "C'est lui qui donne le rythme !"] },
       ],
     },
     {
       id: 'lucas', nom: 'Lucas', role: 'Joueur de tambourin', sprite: 'tambourin',
-      x: 935, y: 520, musicien: true, flip: true,
+      x: 980, y: 545, musicien: true, flip: true,
       dialogues: [
         { texte: ['Le tambourin est une percussion plus légère que le tambour : une peau de chèvre et des cymbalettes qui tintent.'] },
       ],
     },
     {
       id: 'fergus', nom: 'Fergus', role: 'Joueur de cornemuse', sprite: 'cornemuse',
-      x: 1050, y: 560, musicien: true, flip: true,
+      x: 1090, y: 600, musicien: true, flip: true,
       dialogues: [
         {
           texte: [
@@ -85,6 +84,62 @@ G.MAPS.marche = {
       x: 560, y: 505,
       dialogues: [
         { texte: ['Des pommes, des poires, de beaux légumes ! Tout vient de mon verger.'] },
+      ],
+    },
+    {
+      id: 'anselme', nom: "Anselme", role: "Joueur de vielle à roue", sprite: 'vielle',
+      x: 865, y: 525, musicien: true,
+      dialogues: [
+        {
+          texte: [
+            "Voici la vielle à roue, un instrument à cordes. Je tourne la manivelle : une roue frotte contre les cordes et produit le son.",
+            "Le clavier me permet de jouer différentes notes, au-dessus d'une note tenue : le bourdon.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'isabeau', nom: "Isabeau", role: "Danseuse", sprite: 'danseuse',
+      x: 800, y: 760, musicien: true,
+      dialogues: [
+        {
+          texte: [
+            "Entre dans la farandole ! On se donne la main et on suit le premier de la file.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'guillot', nom: "Guillot", role: "Danseur", sprite: 'danseur',
+      x: 885, y: 760, musicien: true,
+      dialogues: [
+        {
+          texte: [
+            "Quand le tambour accélère, mes pieds vont plus vite que ma tête !",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'robin', nom: "Robin", role: "Petit curieux", sprite: 'garcon',
+      x: 560, y: 720, taille: 0.78,
+      dialogues: [
+        {
+          texte: [
+            "Oh ! Tu as vu la grosse cornemuse ? On dirait qu'elle respire !",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'aelis', nom: "Aélis", role: "Marchande de pain", sprite: 'villageoise_pains',
+      x: 1105, y: 700, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "Du pain tout chaud ! Prends des forces avant de danser.",
+          ],
+        },
       ],
     },
   ],

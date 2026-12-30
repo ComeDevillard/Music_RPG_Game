@@ -17,6 +17,9 @@
 //                porte: true affiche une flèche au-dessus de la porte
 //                (fleche: [x, y] = position de la pointe, facultatif)
 //  - pnj       : les personnages non joueurs
+//                (taille: 0.7 = plus petit que les autres, pour un enfant ;
+//                fixe: true = ne se tourne pas vers le héros ;
+//                ombre: false = sans ombre au sol, pour un personnage assis)
 //  - taillePersonnages : hauteur des personnages en pixels du décor
 // ============================================================
 G.MAPS = G.MAPS || {};
@@ -64,6 +67,18 @@ G.MAPS.devant_chateau = {
           texte: [
             'Halte-là, voyageur ! Oh… tu as une bonne tête, toi.',
             'Passe le pont-levis et suis la rue : le marché est sur ta gauche, la haute cour tout au bout.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'thibaud', nom: "Thibaud", role: "Garde de la porte", sprite: 'garde_lion',
+      x: 640, y: 580,
+      dialogues: [
+        {
+          texte: [
+            "Rouge et or, le lion dressé : ce sont les couleurs de notre seigneur.",
+            "Chez nous, on entend la musique jusque sur les remparts !",
           ],
         },
       ],

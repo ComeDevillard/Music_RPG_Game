@@ -69,5 +69,38 @@ G.MAPS.rue = {
         { texte: ['Je reviens du marché, juste à gauche. Les ménestrels y jouent si bien que tout le monde danse la farandole !'] },
       ],
     },
+    {
+      id: 'perrin', nom: "Perrin", role: "Apprenti", sprite: 'apprenti_buches',
+      x: 640, y: 540,
+      dialogues: [
+        {
+          texte: [
+            "Attention, chaud devant ! Enfin… pas encore : je porte les bûches pour les cheminées du château.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'margot', nom: "Margot", role: "Paysanne", sprite: 'paysanne_cruche',
+      x: 915, y: 300, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "De l'eau bien fraîche pour les musiciens ! Souffler dans une cornemuse, ça donne soif.",
+          ],
+        },
+      ],
+    },
+    {
+      id: 'lison', nom: "Lison", role: "Fillette", sprite: 'fillette',
+      x: 1090, y: 620, taille: 0.72, flip: true,
+      dialogues: [
+        {
+          texte: [
+            "Ma poupée s'appelle Rotta, comme la danse du marché !",
+          ],
+        },
+      ],
+    },
   ],
 };
