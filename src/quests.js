@@ -8,6 +8,7 @@ G.state = {
   objets: [],   // éléments récoltés (voir G.OBJETS dans data/textes.js)
   or: 0,
   visited: {},  // scènes déjà visitées
+  notes: {},    // questions finales : { "rapport.1": true si juste du premier coup }
   map: null,
   x: 0,
   y: 0,
@@ -18,7 +19,7 @@ G.quests = {
 
   newGame() {
     const [x, y] = G.MAPS[G.START_MAP].depart;
-    Object.assign(G.state, { flags: {}, objets: [], or: G.OR_DEPART, visited: {}, map: G.START_MAP, x, y });
+    Object.assign(G.state, { flags: {}, objets: [], or: G.OR_DEPART, visited: {}, notes: {}, map: G.START_MAP, x, y });
   },
 
   load() {
@@ -56,6 +57,7 @@ G.quests = {
   //   "objets:11"     -> au moins 11 éléments récoltés
   //   "scene:marche"  -> plus rien à récolter dans cette scène
   //   "visite:scene"  -> la scène a déjà été visitée
+  //   "lieu:scene"    -> on est dans cette scène
   //   un "!" devant inverse la condition
   check(conds) {
     if (!conds) return true;
@@ -67,6 +69,7 @@ G.quests = {
       else if (type === 'objets') ok = G.state.objets.length >= +val;
       else if (type === 'scene') ok = this.reste(val) === 0;
       else if (type === 'visite') ok = !!G.state.visited[val];
+      else if (type === 'lieu') ok = G.state.map === val;
       else console.warn('Condition inconnue :', c);
       return neg ? !ok : ok;
     });
@@ -74,7 +77,7 @@ G.quests = {
 
   // La quête en cours : { texte, lieu }
   but() {
-    const b = G.BUTS.find((x) => this.check(x.si));
+    const b = [...G.BUTS.filter((x) => x.avant), ...G.BUTS.filter((x) => !x.avant)].find((x) => this.check(x.si));
     const n = b.reste ? this.reste(b.reste) : 0;
     return { texte: b.texte + (n ? ` (encore ${n})` : ''), lieu: b.lieu };
   },

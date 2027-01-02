@@ -31,9 +31,9 @@ G.MAPS.abbaye = {
   ],
 
   sorties: [
-    { x: 225, y: 625, w: 50, h: 95, vers: 'eglise', arrivee: [1500, 660], nom: 'Église', porte: true, fleche: [262, 500] },
-    { x: 705, y: 901, w: 180, h: 40, vers: 'marche', arrivee: [885, 110], nom: 'Place du marché' },
-    { x: 1632, y: 362, w: 40, h: 203, vers: 'entree_haute_cour', arrivee: [270, 480], nom: 'Entrée de la haute cour' },
+    { x: 225, y: 625, w: 50, h: 95, vers: 'eglise', arrivee: [1500, 660], nom: 'Église', fleche: [262, 480, 'bas'] },
+    { x: 705, y: 901, w: 180, h: 40, vers: 'marche', arrivee: [885, 110], nom: 'Place du marché', fleche: [795, 885, 'bas'] },
+    { x: 1632, y: 362, w: 40, h: 203, vers: 'entree_haute_cour', arrivee: [270, 480], nom: 'Entrée de la haute cour', fleche: [1625, 465, 'droite'] },
     { x: 1100, y: 385, w: 115, h: 32, ferme: 'Les moines ne laissent entrer personne dans le monastère.', nom: 'Monastère' },
   ],
 

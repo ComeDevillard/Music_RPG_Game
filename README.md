@@ -17,7 +17,7 @@ La musique et l'ambiance changent selon la scène.
 | Avancer dans le dialogue | Bouton « Suivant », Espace ou Entrée | Bouton « Suivant » |
 | Carnet / Carte / Paramètres | Pictos en haut à droite (ou M / C / P) | Pictos en haut à droite |
 
-Marcher sur un bord de l'écran, sur un chemin, emmène dans la scène suivante. Une flèche dorée signale les portes où l'on peut entrer (église, logis seigneurial).
+Marcher sur un bord de l'écran, sur un chemin, emmène dans la scène suivante. Une flèche dorée montre chaque passage vers une autre scène : on peut aussi la toucher.
 
 ### Les scènes
 
@@ -30,12 +30,18 @@ Dans l'église --- Place de l'abbaye --- Entrée de la haute cour
                           |                      |
                    Place du marché -------- Rue étroite
                                                  |
-                                         Devant le château (départ)
+                                         Devant le château
+                                                 |
+                                       Ton château (départ et fin)
 ```
 
 ## L'histoire
 
 Une espionne se fait passer pour une musicienne et doit rapporter 11 éléments : 9 instruments, un chant et un poème. Un petit médaillon doré flotte au-dessus des personnages importants. Le carnet montre la quête en cours, ce qui est trouvé et où chercher le reste.
+
+La partie commence et finit chez le seigneur de l'héroïne, en vert. Au début, trois consignes courtes s'affichent pendant qu'on joue (marcher, parler, suivre la flèche) et se valident seules (`src/tuto.js`). Quand les 11 éléments sont trouvés, le seigneur pose 5 questions : deux instruments à reconnaître à l'oreille, les neumes, le troubadour, et le lieu qui va avec une musique. Le jeu montre le nombre de bonnes réponses du premier coup.
+
+Les réponses des quiz sont mélangées à l'affichage : leur ordre dans `data/textes.js` ne compte pas pour les élèves. Il ne faut pas le changer, car les changements de l'atelier désignent les réponses par leur numéro.
 
 ## L'atelier (mode édition)
 
@@ -67,7 +73,7 @@ Un musicien joue dès qu'on ouvre son dialogue. La musique de la scène baisse p
 
 Le plus simple est de passer par l'atelier, bouton « Sons et musiques » : on y ajoute, remplace et règle les sons, et on choisit la musique de chaque scène. À la main : dépose un MP3 dans `assets/sounds/`, ajoute-le à `data/sons.js`, puis écris son nom à la fin du dialogue dans `data/textes.js`.
 
-Il manque encore la vielle à roue (Anselme), le rebec (Guilhem) et le chant grégorien (église).
+Il manque encore le rebec (Guilhem) dans les fichiers du dépôt ; il a été ajouté depuis l'atelier.
 
 ## Mettre le jeu en ligne avec GitHub Pages (gratuit)
 
@@ -81,17 +87,18 @@ Il manque encore la vielle à roue (Anselme), le rebec (Guilhem) et le chant gr�
 | --- | --- | --- |
 | Rue étroite, abbaye, entrée de la haute cour, haute cour | Ambiance de la cité (boucle de 90 s) | `assets/music/ambiance-cite.mp3` |
 | Place du marché | La Rotta | `assets/music/la-rotta.mp3` |
-| Salle du banquet | Trotto (provisoire) | `assets/music/trotto.mp3` |
-| Dans l'église | Mélodie lente provisoire, en attendant un chant grégorien | fabriquée par le navigateur |
+| Salle du banquet | Musique de banquet | `assets/music/banquet.mp3` |
+| Dans l'église | Chant grégorien (extrait de 85 s) | `assets/music/gregorien.mp3` |
+| Ton château | Silence : le seigneur n'a plus de musique | aucun |
 | Devant le château | Ambiance discrète : vent et oiseaux | fabriquée par le navigateur |
 
 Pour changer la musique d'une zone, utilise l'atelier, ou dépose un MP3 dans `assets/music/`, ajoute-le à `data/sons.js` et indique son nom dans la ligne `musique:` de la zone (`data/maps/...js`).
 Les zones qui partagent le même fichier gardent la musique sans coupure quand on passe de l'une à l'autre.
 Si un fichier manque, le jeu joue une petite musique de remplacement fabriquée par le navigateur.
 
-## Flèches au-dessus des portes
+## Flèches des passages
 
-Une sortie avec `porte: true` affiche une flèche dorée au-dessus de la porte (voir l'église dans `data/maps/abbaye.js`).
+Dans `data/maps/*.js`, chaque sortie indique la place et le sens de sa flèche : `fleche: [x, y, 'haut']` (ou `'bas'`, `'gauche'`, `'droite'`). Si le passage est hors de l'écran, sur un téléphone, la flèche reste au bord et montre la direction.
 
 ## Organisation des fichiers
 
@@ -107,6 +114,7 @@ src/player.js         le héros et les personnages
 src/scenes/world.js   affichage d'une zone, caméra, collisions, sorties
 src/audio.js          musique par zone (MP3 + musique de remplacement)
 src/quests.js         avancée dans l'histoire, conditions, sauvegarde
+src/tuto.js           les trois consignes du début
 src/ui.js             dialogues plein écran, carnet, carte, paramètres
 data/reglages.js      les changements faits dans l'atelier
 data/sons.js          la liste des sons et des musiques

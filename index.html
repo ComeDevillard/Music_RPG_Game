@@ -34,6 +34,9 @@
   <!-- Bannière qui affiche le nom de la zone en grand quand on y entre -->
   <div id="zone-banner"></div>
 
+  <!-- Consigne du tuto, visible pendant qu'on joue (src/tuto.js) -->
+  <div id="tuto" class="hidden" role="status"><span></span><p></p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
   <!-- Petits messages temporaires -->
   <div id="toasts"></div>
 
@@ -83,6 +86,7 @@
   <script src="data/sons.js"></script>
   <script src="data/textes.js"></script>
   <script src="data/quests.js"></script>
+  <script src="data/maps/salle_roi.js"></script>
   <script src="data/maps/devant_chateau.js"></script>
   <script src="data/maps/rue.js"></script>
   <script src="data/maps/marche.js"></script>
@@ -97,6 +101,7 @@
   <script src="src/quests.js"></script>
   <script src="src/player.js"></script>
   <script src="src/ui.js"></script>
+  <script src="src/tuto.js"></script>
   <script src="src/scenes/world.js"></script>
   <script src="src/main.js"></script>
 </body>

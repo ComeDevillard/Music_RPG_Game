@@ -5,9 +5,12 @@
 //   "phrase"                               une réplique, puis le bouton « Suivant »
 //   { quiz, son?, choix: [[réponse, 1 si juste, réaction, image?]] }
 //        (2 à la place de 1 = la réponse termine le dialogue sans rien valider)
+//        Les réponses sont mélangées à l'affichage : leur ordre ici n'aide pas le joueur.
+//        image: 'neumes' = une image avec la question ; note: true = compte dans le bilan final
 //   { gain: 'luth' }                       un élément rejoint le carnet
 //   { donne: 'la robe', image? }           un objet reçu, hors des 11 éléments
 //   { paye: 15 }                           des pièces d'or en moins
+//   { puis: 'fin' }                        enchaîne sur un autre dialogue
 //   { aller: 'haute_cour', arrivee, message }  change de scène
 //   { fin: 'texte' }                       écran de fin
 //  Quand un dialogue va au bout, le drapeau du même nom est posé :
@@ -69,10 +72,10 @@ G.TEXTES = {
     "Pfff… Pfff… Voilà, mon sac est plein d'air. Maintenant, elle joue presque toute seule !",
     "Tu entends cette note qui ne s'arrête jamais ? C'est le bourdon. Par-dessus, mes doigts jouent la mélodie sur la flûte du bout.",
     "Prends celle-ci, et garde ton souffle !", { gain: 'cornemuse' }], 'cornemuse'],
-  anselme: ['Anselme', 'Joueur de vielle à roue', 'vielle', [
+  anselme: ['Anselme', 'Joueur de vielle à roue (chifonie)', 'vielle', [
     "Approche, regarde bien : je tourne la manivelle, la roue frotte les cordes… et ça chante !",
     "D'une main je tourne, de l'autre j'appuie sur le clavier. Et dessous, une note ronronne comme un gros chat.",
-    "Je te confie celle-ci. Ne laisse jamais la roue s'arrêter !", { gain: 'vielle' }]],
+    "Je te confie celle-ci. Ne laisse jamais la roue s'arrêter !", { gain: 'vielle' }], 'chifonie'],
   gaspard: ['Gaspard', "Marchand d'étoffes", 'marchand_tissus', [
     "De la soie ! De la belle soie rouge ! … Tu voudrais aller au banquet habillée comme ça ? Les gardes vont te rire au nez !",
     "Le rouge, c'est la couleur du seigneur. Avec une robe taillée là-dedans, on te prendra pour une invitée.",
@@ -96,7 +99,7 @@ G.TEXTES = {
     "Paix sur toi, pèlerine. Sois la bienvenue dans la maison de Dieu.",
     "Nous prions six heures par jour, pour le monde et pour ton âme. Le reste du temps, nous travaillons la terre… et nous composons des chants.",
     "Frère Odon en a reçu un très beau. Va le voir, mais parle à voix basse."]],
-  odon: ['Frère Odon', 'Moine chantre', 'moine_chantre', [
+  odon: ['Frère Odon', 'Moine chantre', 'moine_breviaire', [
     "Approche, mon enfant, mais parle tout bas : mes frères sont en prière.",
     "Ce chant, je ne l'ai pas vraiment inventé. Un matin, pendant l'office, Dieu l'a déposé dans mon cœur.",
     "Alors je l'ai écrit sur ce parchemin, pour le transmettre à mes frères et à tous ceux qui passent. Nous le chantons dans les églises et les abbayes, pour louer Dieu et élever les âmes.",
@@ -152,6 +155,37 @@ G.TEXTES = {
     "Neuf instruments, un chant, un poème… Tu as tout rapporté ! Écoute : enfin de la musique chez nous !",
     "Bravo ! Grâce à toi, notre cité va devenir une concurrente musicale sérieuse. Le voisin va en perdre le sommeil, à son tour !",
     { fin: "Mission accomplie ! Tu as rapporté les neuf instruments, le chant et le poème." }]],
+
+  // ----- retour chez ton seigneur : les 5 questions, puis « fin » -----
+  rapport: ['Ton seigneur', "Seigneur de ta cité", 'seigneur_debout', [
+    "Te revoilà, et les bras chargés ! Montre-moi tout ça… Je veux comprendre ce que tu me rapportes. Prête à répondre à mes questions ?",
+    { quiz: "Commençons par celui-ci. Je ferme les yeux… Quel est l'instrument que j'entends ?", son: 'luth', note: true, choix: [
+      ["Le luth", 1, "Le luth ! Quelle douceur… Et cette caisse ronde comme une demi-poire, quelle merveille !", 'luth'],
+      ["La cornemuse", 0, "Une cornemuse ? Elle aurait déjà réveillé toute la cour ! Ici, quelqu'un pince des cordes. Écoute encore !", 'cornemuse'],
+      ["Le tambour", 0, "Un tambour donne le rythme, mais il ne joue pas de mélodie. Ici, quelqu'un pince des cordes. Écoute encore !", 'tambour']] },
+    { quiz: "Et maintenant ? On dirait qu'une note ne s'arrête jamais ! Quel est cet instrument ?", son: 'cornemuse', note: true, choix: [
+      ["La cornemuse", 1, "La cornemuse ! Cette note qui dure, c'est le bourdon. Je vais en jouer sous les fenêtres du voisin !", 'cornemuse'],
+      ["La flûte", 0, "Avec une flûte, il faut reprendre son souffle. Celui-ci a tout un sac d'air en réserve ! Écoute encore !", 'flute'],
+      ["Le psaltérion", 0, "Le psaltérion a des cordes que l'on pince, tout doucement. Celui-ci s'entend jusqu'aux remparts ! Écoute encore !", 'psalterion']] },
+    { quiz: "Quel beau parchemin ! Mais que sont ces petits signes, au-dessus des paroles ?", image: 'neumes', note: true, choix: [
+      ["Des neumes", 1, "Des neumes ! Ils montrent si la voix monte ou descend. Mes moines vont enfin chanter tous ensemble !"],
+      ["Des rimes", 0, "Les rimes sont des sons qui se répondent à la fin des vers. Ces signes-là, eux, montrent si la voix monte ou descend."],
+      ["Des enluminures", 0, "Les enluminures sont les belles lettres peintes et décorées. Je te parle des petits signes, au-dessus des mots !"]] },
+    { quiz: "Et ce poème sur l'alouette, il est superbe ! Qui écrit les paroles et compose la mélodie ?", note: true, choix: [
+      ["Le troubadour", 1, "Le troubadour, à la fois poète et musicien ! Il m'en faut un à ma table, et vite !", 'qui-troubadour'],
+      ["Le bouffon", 0, "Le fou du seigneur ? Lui, il est payé à la blague ! Ne le confonds pas avec le poète du banquet.", 'qui-bouffon'],
+      ["Le moine", 0, "Le moine chante en latin pour louer Dieu. Ce poème-là parle d'amour, et on le chante au banquet !", 'qui-moine']] },
+    { quiz: "Dernière question. Écoute bien cette musique : où faut-il la jouer ?", son: 'gregorien', note: true, choix: [
+      ["Dans l'église", 1, "Dans l'église, bien sûr ! C'est un chant grégorien, une prière chantée en latin.", 'lieu-eglise'],
+      ["Sur la place du marché", 0, "Essaie donc de danser la farandole là-dessus ! Ce sont des voix qui prient, sans instrument. Écoute encore !", 'lieu-marche'],
+      ["Dans la salle du banquet", 0, "Au banquet, on veut des instruments et de la joie ! Ici, ce sont des voix qui prient. Écoute encore !", 'lieu-banquet']] },
+    { puis: 'fin' }]],
+  roiAttend: ['Ton seigneur', "Seigneur de ta cité", 'seigneur_joueur', [
+    "Encore là ? La cité voisine ne va pas venir à toi ! Passe la porte, et rapporte-moi de la musique !"]],
+  roiApres: ['Ton seigneur', "Seigneur de ta cité", 'seigneur_debout', [
+    "Ah, ma musicienne préférée ! Écoute ça : on chante jusque dans les cuisines !"]],
+  bertrandFin: ['Bertrand', 'Garde de la porte', 'chevalier_lion', [
+    "Tu repars déjà ? Bon voyage, musicienne ! Et reviens jouer pour nous !"]],
 
   // ----- petites phrases quand on revient voir un personnage -----
   renaudApres: ['Renaud', 'Joueur de tambourin', 'tambourin_cape', [
@@ -216,8 +250,8 @@ G.TEXTES = {
     "Le banquet ? Monte l'escalier du logis, la porte est ouverte."], 'cornemuse'],
   // Salle du banquet
   tibo: ["Tibo", "Bouffon", 'bouffon', [
-    "Hé hé ! Sais-tu pourquoi les musiciens n’ont jamais froid ?",
-    "… Parce qu’ils ont toujours des notes « chaudes » ! Hi hi hi !"]],
+    "Hé non je ne suis pas le troubadour, mais le fou du seigneur ! Arrêtez de me confondre !",
+    "Le troubadour c’est un noble, moi je suis payé à la blague !"]],
   gautier: ["Gautier", "Serviteur", 'aubergiste', [
     "Pardon, pardon ! Le vin du seigneur ne doit pas attendre."]],
   dame_cite: ["Dame Mathilde", "Dame de la cité", 'dame_cite', [

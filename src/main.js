@@ -20,11 +20,12 @@ function loadImage(src) {
 async function loadAssets(onProgress) {
   const jobs = [];
   let done = 0;
-  const total = G.SPRITE_NAMES.length + Object.keys(G.MAPS).length;
+  const total = 1 + G.SPRITE_NAMES.length + Object.keys(G.MAPS).length;
   const tick = () => onProgress(++done, total);
   for (const name of G.SPRITE_NAMES) {
     jobs.push(loadImage(G.src('sprites', name)).then((img) => { G.sprites[name] = img; tick(); }));
   }
+  jobs.push(loadImage('assets/objets/fleche.webp').then((img) => { G.sprites.fleche = img; tick(); }));
   for (const id in G.MAPS) {
     jobs.push(loadImage(G.MAPS[id].fond).then((img) => { G.backgrounds[id] = img; tick(); }));
   }
@@ -67,7 +68,6 @@ async function boot() {
     document.getElementById('title-screen').remove();
     if (!hasSave) G.quests.newGame();
     G.world.load(G.state.map, G.state.x, G.state.y);
-    if (!G.state.flags.intro) G.ui.openScene('intro');
   }, { once: true });
   startLoop();
 }

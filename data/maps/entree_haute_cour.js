@@ -28,9 +28,9 @@ G.MAPS.entree_haute_cour = {
   ],
 
   sorties: [
-    { x: 40, y: 348, w: 130, h: 240, vers: 'abbaye', arrivee: [1570, 470], nom: "Place de l'abbaye" },
-    { x: 714, y: 901, w: 224, h: 40, vers: 'rue', arrivee: [895, 110], nom: 'Rue étroite' },
-    { x: 765, y: 230, w: 137, h: 75, vers: 'haute_cour', arrivee: [830, 890], nom: 'Haute cour', si: ['flag:hugues2'], gardien: 'garde_capitaine' },
+    { x: 40, y: 348, w: 130, h: 240, vers: 'abbaye', arrivee: [1570, 470], nom: "Place de l'abbaye", fleche: [70, 470, 'gauche'] },
+    { x: 714, y: 901, w: 224, h: 40, vers: 'rue', arrivee: [895, 110], nom: 'Rue étroite', fleche: [826, 885, 'bas'] },
+    { x: 765, y: 230, w: 137, h: 75, vers: 'haute_cour', arrivee: [830, 890], nom: 'Haute cour', si: ['flag:hugues2'], gardien: 'garde_capitaine', fleche: [833, 275, 'haut'] },
   ],
 
   pnj: [

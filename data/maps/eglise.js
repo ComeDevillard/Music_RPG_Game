@@ -14,7 +14,7 @@ G.MAPS.eglise = {
   largeur: 1672,
   hauteur: 941,
   taillePersonnages: 145,
-  musique: { style: 'eglise' },
+  musique: { son: 'gregorien', style: 'eglise' },
   depart: [1500, 660],
 
   marchable: [
@@ -39,7 +39,7 @@ G.MAPS.eglise = {
   ],
 
   sorties: [
-    { x: 1595, y: 580, w: 77, h: 145, vers: 'abbaye', arrivee: [390, 730], nom: "Place de l'abbaye" },
+    { x: 1595, y: 580, w: 77, h: 145, vers: 'abbaye', arrivee: [390, 730], nom: "Place de l'abbaye", fleche: [1620, 655, 'droite'] },
   ],
 
   pnj: [

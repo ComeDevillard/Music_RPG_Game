@@ -19,7 +19,11 @@ G.BUTS = [
   { si: ['!scene:banquet'], texte: 'Récupère les instruments du banquet', lieu: 'banquet', reste: 'banquet' },
   { si: ['!flag:troubadour'], texte: 'Écoute le poème du troubadour', lieu: 'banquet' },
   { texte: 'Le seigneur te fait signe : va lui parler', lieu: 'banquet' },
+  // « avant: true » : regardées en premier. Ajoute les nouvelles quêtes à la fin :
+  // l'atelier retrouve les textes changés par leur numéro.
+  { avant: true, si: ['!flag:intro'], texte: 'Parle à ton seigneur', lieu: 'salle_roi' },
+  { avant: true, si: ['objets:11', '!flag:fin', 'lieu:salle_roi'], texte: 'Montre tes trouvailles à ton seigneur', lieu: 'salle_roi' },
 ];
 
-G.START_MAP = 'devant_chateau';
+G.START_MAP = 'salle_roi';
 G.OR_DEPART = 16; // 15 pièces pour la robe, 1 pour le mendiant

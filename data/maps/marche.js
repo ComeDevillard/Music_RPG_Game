@@ -32,8 +32,8 @@ G.MAPS.marche = {
   ],
 
   sorties: [
-    { x: 825, y: 0, w: 135, h: 40, vers: 'abbaye', arrivee: [795, 865], nom: "Place de l'abbaye" },
-    { x: 1562, y: 240, w: 55, h: 120, vers: 'rue', arrivee: [170, 400], nom: 'Rue étroite' },
+    { x: 825, y: 0, w: 135, h: 40, vers: 'abbaye', arrivee: [795, 865], nom: "Place de l'abbaye", fleche: [892, 60, 'haut'] },
+    { x: 1562, y: 240, w: 55, h: 120, vers: 'rue', arrivee: [170, 400], nom: 'Rue étroite', fleche: [1590, 300, 'droite'] },
     { x: 735, y: 911, w: 260, h: 30, ferme: 'Cette ruelle est une impasse.', nom: 'Impasse' },
   ],
 
