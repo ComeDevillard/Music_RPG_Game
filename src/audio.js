@@ -67,6 +67,15 @@ G.audio = {
     return s ? s.url || (s.url = URL.createObjectURL(s.blob)) : '';
   },
 
+  // Lecteur pour un fichier. Les sons ajoutés dans l'atelier viennent d'un autre site
+  // (Supabase) : sans crossOrigin, écrit avant l'adresse, le navigateur les joue en silence.
+  lecteur(fichier) {
+    const el = new Audio(), adresse = this.adresse(fichier);
+    if (/^https?:/.test(adresse)) el.crossOrigin = 'anonymous';
+    el.src = adresse;
+    return el;
+  },
+
   // Fichier décodé, gardé en mémoire (pas les longues musiques : trop lourdes).
   // Contrairement à <audio>, il peut démarrer sans toucher l'écran sur iPhone.
   tampon(fichier) {
@@ -107,7 +116,7 @@ G.audio = {
     const e = this.extrait = { id, sortie, arreter() {}, pause() {}, resume() {} };
     const fini = () => { if (this.extrait === e) this.stopExtrait(); };
     const lire = () => {
-      const el = new Audio(this.adresse(s.fichier));
+      const el = this.lecteur(s.fichier);
       if (location.protocol !== 'file:') this.ctx.createMediaElementSource(el).connect(sortie);
       else el.volume = this.muted ? 0 : G.geo.clamp(this.volume * (s.volume ?? 1), 0, 1);
       el.onended = el.onerror = fini;
@@ -191,7 +200,7 @@ G.FileTrack = class {
     this.volume = son.volume ?? 1;
     this.onMissing = onMissing;
     this.fade = 0;
-    this.el = new Audio();
+    this.el = audio.lecteur(son.fichier);
     this.el.loop = true;
     this.el.preload = 'auto';
     // Hors "file://", on passe par Web Audio pour que le volume marche aussi sur iPhone
@@ -199,7 +208,6 @@ G.FileTrack = class {
     let failed = false;
     const fail = () => { if (!failed) { failed = true; this.stopped = true; onMissing(); } };
     this.el.addEventListener('error', fail);
-    this.el.src = audio.adresse(son.fichier);
     this.fail = fail;
   }
 

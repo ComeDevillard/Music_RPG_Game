@@ -140,6 +140,12 @@ G.reglages = {
     }
 
     for (const chemin in r.textes || {}) {
+      const choix = this.choixDe(d, chemin);
+      if (choix) { // la bonne réponse change de place (2 = réponse qui arrête le dialogue)
+        const j = +r.textes[chemin];
+        if (choix[j] && choix[j][1] !== 2) choix.forEach((c, i) => { if (c[1] !== 2) c[1] = i === j ? 1 : 0; });
+        continue;
+      }
       const [o, k] = this.trouver(d, chemin);
       if (o) o[k] = r.textes[chemin];
       else console.warn('Réglage ignoré, texte inconnu :', chemin);
@@ -175,7 +181,15 @@ G.reglages = {
     return k in o || k === 'image' || k === '3' || (k === 'son' && o.quiz) ? [o, k] : [];
   },
 
+  // "renaud.1.juste" : le numéro de la bonne réponse, en texte ("0", "1"…)
+  choixDe(d, chemin) {
+    const m = chemin.match(/^([\w-]+)\.(\d+)\.juste$/), t = m && d.TEXTES[m[1]], e = t && t[3][m[2]];
+    return (e && e.choix) || null;
+  },
+
   lire(d, chemin) {
+    const choix = this.choixDe(d, chemin);
+    if (choix) return String(choix.findIndex((c) => c[1] === 1));
     const [o, k] = this.trouver(d, chemin);
     return (o && o[k]) || '';
   },
