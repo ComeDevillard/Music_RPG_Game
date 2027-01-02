@@ -44,8 +44,8 @@ G.MAPS.haute_cour = {
   ],
 
   sorties: [
-    { x: 772, y: 905, w: 116, h: 36, vers: 'entree_haute_cour', arrivee: [834, 420], nom: 'Sortir de la haute cour' },
-    { x: 393, y: 200, w: 66, h: 46, vers: 'banquet', arrivee: [190, 560], nom: 'Salle du banquet', porte: true, fleche: [425, 138] },
+    { x: 772, y: 905, w: 116, h: 36, vers: 'entree_haute_cour', arrivee: [834, 420], nom: 'Sortir de la haute cour', fleche: [830, 890, 'bas'] },
+    { x: 393, y: 200, w: 66, h: 46, vers: 'banquet', arrivee: [190, 560], nom: 'Salle du banquet', fleche: [425, 108, 'bas'] },
     { x: 390, y: 455, w: 90, h: 22, ferme: 'La cave est verrouillée.', nom: 'Cave' },
     { x: 150, y: 500, w: 70, h: 45, ferme: 'Le jardin du seigneur est privé.', nom: 'Jardin' },
     { x: 1288, y: 415, w: 58, h: 32, ferme: 'La porte des cuisines est fermée.', nom: 'Cuisines' },

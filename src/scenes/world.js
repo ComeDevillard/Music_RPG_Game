@@ -84,6 +84,7 @@ G.world = {
     G.ui.setZoneName(map.nom, map.nomCarte);
     G.quests.visit(mapId);
     G.ui.updateHud();
+    G.tuto.entrer();
     G.ui.preload(map);
     G.audio.playZone(map);
     G.quests.save();
@@ -141,10 +142,8 @@ G.world = {
     const p = this.player;
     const exit = this.map.sorties.find((s) => G.geo.inRect(p.x, p.y, s)) || null;
     if (exit && exit !== this.insideExit) {
-      const sc = exit.scene;
-      if (sc && G.quests.check(sc.si)) G.ui.openScene(sc.cle);
-      else if (exit.vers && G.quests.check(exit.si)) this.goTo(exit);
-      else if (exit.vers) this.talkTo(this.npcs.find((n) => n.data.id === exit.gardien));
+      if (exit.vers && G.quests.check(exit.si)) this.goTo(exit);
+      else if (exit.gardien) this.talkTo(this.npcs.find((n) => n.data.id === exit.gardien));
       else if (exit.ferme) G.ui.toast(exit.ferme);
     }
     this.insideExit = exit;
@@ -179,7 +178,8 @@ G.world = {
     if (!this.map) return;
     const w = this.toWorld(sx, sy);
     this.hoverNpc = this.npcAt(w.x, w.y);
-    this.canvas.style.cursor = this.hoverNpc ? 'pointer' : 'default';
+    this.hoverExit = this.hoverNpc ? null : this.exitAt(w.x, w.y);
+    this.canvas.style.cursor = this.hoverNpc || this.hoverExit ? 'pointer' : 'default';
   },
 
   onTap(sx, sy) {
@@ -189,7 +189,8 @@ G.world = {
       this.debugPoint = { x: Math.round(w.x), y: Math.round(w.y) };
       console.log('Coordonnées :', `[${this.debugPoint.x}, ${this.debugPoint.y}]`);
     }
-    const npc = this.npcAt(w.x, w.y);
+    const sousBulle = (n) => { const b = this.bulle(n); return G.quests.hasNews(n.data) && !G.tuto.cacheBulle && G.geo.dist(w.x, w.y, b.x, b.y) < b.r * 1.8; };
+    const npc = this.npcAt(w.x, w.y) || this.npcs.find(sousBulle);
     const p = this.player;
     if (npc) {
       // On marche vers le PNJ puis on lui parle
@@ -200,6 +201,8 @@ G.world = {
       return;
     }
     p.target = null;
+    const sortie = this.exitAt(w.x, w.y); // toucher une flèche emmène jusqu'au passage
+    if (sortie) { w.x = sortie.x + sortie.w / 2; w.y = sortie.y + sortie.h / 2; }
     p.path = this.grid.find(p.x, p.y, w.x, w.y);
     if (p.path) this.clickMark = { x: p.path[p.path.length - 1][0], y: p.path[p.path.length - 1][1], t: 0 };
   },
@@ -237,6 +240,7 @@ G.world = {
     }
     if (this.clickMark) { this.clickMark.t += dt; if (this.clickMark.t > 0.6 || !p.path) this.clickMark = null; }
 
+    G.tuto.update();
     if (!this.transitioning) this.checkExits();
     G.state.x = p.x;
     G.state.y = p.y;
@@ -291,47 +295,69 @@ G.world = {
     const all = [...this.npcs, ...(this.edition ? [] : [this.player]), ...this.foreground].sort((a, b) => a.y - b.y);
     for (const c of all) c.draw(ctx);
 
-    // Flèches au-dessus des portes où l'on peut entrer
-    for (const s of this.map.sorties) if (s.porte && s.vers) this.drawDoorArrow(ctx, s);
+    // Flèches vers les autres scènes
+    for (const f of this.fleches()) this.drawArrow(ctx, f);
 
     // Petit médaillon au-dessus des personnages importants pour l'histoire
-    for (const n of this.npcs) if (G.quests.hasNews(n.data)) this.drawMarker(ctx, n);
+    for (const n of this.npcs) if (G.quests.hasNews(n.data) && !G.tuto.cacheBulle) this.drawMarker(ctx, n);
     if (this.edition) this.edition.dessiner(ctx);
     if (this.hoverNpc) this.drawName(ctx, this.hoverNpc);
   },
 
-  drawDoorArrow(ctx, s) {
-    const [x, tip] = s.fleche || [s.x + s.w / 2, s.y - 10];
-    const y = tip - Math.abs(Math.sin(performance.now() / 300)) * 12;
+  // Les passages ouverts (ou gardés) et la place de leur flèche.
+  // Si le passage est hors de l'écran (téléphone), la flèche reste au bord et montre la direction.
+  fleches() {
+    const c = this.cam, L = window.innerWidth / c.scale, H = window.innerHeight / c.scale, px = 1 / c.scale;
+    const t = Math.max(70, 40 * px); // assez grande pour le doigt sur un petit écran
+    const ANGLES = { droite: 0, bas: Math.PI / 2, gauche: Math.PI, haut: -Math.PI / 2 };
+    return this.map.sorties.filter((s) => s.vers && s.fleche && (s.gardien || G.quests.check(s.si))).map((s) => {
+      const [fx, fy, sens] = s.fleche;
+      if (this.edition) return { s, x: fx, y: fy, t, angle: ANGLES[sens] };
+      const m = t * 0.75, tactile = G.input.tactile, bas = c.y + H - m;
+      let x = G.geo.clamp(fx, c.x + m, c.x + L - m), y = G.geo.clamp(fy, c.y + m, bas);
+      const bord = Math.hypot(x - fx, y - fy) > t; // le passage n'est pas visible
+      // ne pas passer sous les boutons du haut ni sous le joystick
+      if (bord) y = G.geo.clamp(y, c.y + 150 * px, c.y + H - 60 * px);
+      if (tactile && x < c.x + 150 * px + m && y > c.y + H - 150 * px - m) { if (bord) y = c.y + H - 150 * px - m; else x = c.x + 150 * px + m; }
+      // un passage visible peut aussi tomber sous les boutons du haut
+      const haut = window.innerWidth < 760 && window.innerHeight > window.innerWidth ? 125 : x > c.x + L - 240 * px - m ? 64 : 0;
+      if (haut) y = Math.max(y, c.y + haut * px + t / 2);
+      return { s, x, y, t, bord, angle: bord ? Math.atan2(fy - y, fx - x) : ANGLES[sens] };
+    });
+  },
+
+  drawArrow(ctx, { s, x, y, t, angle, bord }) {
+    const img = G.sprites.fleche;
+    if (!img) return;
+    const survol = this.hoverExit === s, va = Math.sin(performance.now() / 260) * t * 0.1;
     ctx.save();
-    ctx.beginPath();
-    const k = 1.7; // taille de la flèche
-    ctx.moveTo(x, y);
-    ctx.lineTo(x - 18 * k, y - 20 * k);
-    ctx.lineTo(x - 7 * k, y - 20 * k);
-    ctx.lineTo(x - 7 * k, y - 40 * k);
-    ctx.lineTo(x + 7 * k, y - 40 * k);
-    ctx.lineTo(x + 7 * k, y - 20 * k);
-    ctx.lineTo(x + 18 * k, y - 20 * k);
-    ctx.closePath();
-    ctx.fillStyle = '#e9c46a';
-    ctx.strokeStyle = '#4a2a12';
-    ctx.lineWidth = 3;
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(0,0,0,0.4)';
-    ctx.shadowBlur = 6;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.stroke();
+    ctx.translate(x + Math.cos(angle) * va, y + Math.sin(angle) * va);
+    ctx.rotate(angle);
+    const h = t * (bord ? 0.8 : survol ? 1.15 : 1), w = (h * img.width) / img.height;
+    ctx.globalAlpha = bord ? 0.85 : 1;
+    ctx.shadowColor = 'rgba(20, 10, 0, .9)';
+    ctx.shadowBlur = 12 * this.dpr;
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
+  },
+
+  exitAt(wx, wy) {
+    const f = this.fleches().find((a) => G.geo.dist(wx, wy, a.x, a.y) < a.t * 0.75);
+    return f ? f.s : null;
+  },
+
+  // Place du médaillon. Pendant le tuto, il reste au bord de l'écran si le personnage est plus loin.
+  bulle(n) {
+    const c = this.cam, r = 11 / c.scale; // rayon : 11 pixels à l'écran
+    const x = G.tuto.etape === 2 ? G.geo.clamp(n.x, c.x + r * 2, c.x + window.innerWidth / c.scale - r * 2) : n.x;
+    return { x, y: n.y - n.height - r * 1.7, r };
   },
 
   // Médaillon doré avec une note : même petite taille sur tous les écrans
   drawMarker(ctx, n) {
-    const r = 11 / this.cam.scale; // rayon : 11 pixels à l'écran
-    const y = n.y - n.height - r * 1.7 + Math.sin(n.t * 4) * r * 0.25;
+    const { x, y, r } = this.bulle(n);
     ctx.save();
-    ctx.translate(n.x, y);
+    ctx.translate(x, y + Math.sin(n.t * 4) * r * 0.25);
     ctx.scale(r, r);
     ctx.shadowColor = 'rgba(255, 215, 110, .9)';
     ctx.shadowBlur = 10 * this.dpr;

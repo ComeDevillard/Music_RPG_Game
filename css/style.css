@@ -190,6 +190,38 @@ html, body {
 #zone-banner.show { opacity: 1; }
 
 /* ===== Messages ===== */
+/* Consigne du tuto : au bas de l'écran, à côté du joystick, pendant qu'on joue */
+#tuto {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(620px, 92vw);
+  padding: 10px 18px;
+  border: 2px solid var(--brass);
+  border-radius: 8px;
+  background: rgba(34, 22, 11, .92);
+  color: #f6e9c9;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .5);
+  pointer-events: none;
+  z-index: 20;
+  transition: border-color .2s, background .2s;
+}
+#tuto.hidden { display: none; }
+#tuto p { margin: 0; font: 20px/1.25 var(--text); text-wrap: balance; }
+#tuto span { flex: none; font: 700 14px var(--title); color: var(--brass-light); }
+#tuto svg { display: none; flex: none; width: 24px; height: 24px; color: #b9e6a0; }
+#tuto.valide { background: rgba(32, 62, 28, .95); border-color: #b9e6a0; }
+#tuto.valide svg { display: block; }
+#tuto.valide span { display: none; }
+@media (pointer: coarse) and (orientation: landscape) { #tuto { max-width: calc(100vw - 360px); } }
+@media (max-height: 520px) { #tuto { bottom: calc(12px + var(--safe-bottom)); padding: 7px 14px; } #tuto p { font-size: 17px; } }
+@media (orientation: portrait) and (max-width: 760px) { #tuto { top: calc(150px + var(--safe-top)); bottom: auto; } #tuto p { font-size: 18px; } }
+
 #toasts {
   position: fixed;
   top: calc(84px + var(--safe-top));
@@ -298,7 +330,11 @@ html, body {
 .reponses.images span { padding: 10px 4px 0; }
 .reponses img, .objet img, .fiche img, .trouvaille { aspect-ratio: 1; object-fit: cover; background: radial-gradient(circle, #c0a068, #4b3218); }
 .reponses img { width: 100%; }
-.trouvaille { align-self: center; width: min(100%, 38vh, 320px); border: 4px solid var(--wood); border-radius: 6px; box-shadow: 0 0 0 2px var(--brass-light), 0 0 40px rgba(255, 217, 112, .6); }
+.indice { align-self: center; max-width: 100%; height: min(30vh, 260px); object-fit: contain; border: 3px solid var(--wood); border-radius: 4px; }
+@media (orientation: portrait) and (max-width: 760px) { .indice { height: 21vh; } }
+@media (max-height: 520px) and (orientation: landscape) { .indice ~ .reponses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+.bilan { margin: 0; padding: 10px 14px; border-left: 4px solid var(--wine); background: rgba(255, 255, 255, .35); font: 600 20px/1.3 var(--text); }
+.trouvaille { align-self: center; width: min(100%, 35vh, 320px); border: 4px solid var(--wood); border-radius: 6px; box-shadow: 0 0 0 2px var(--brass-light), 0 0 40px rgba(255, 217, 112, .6); }
 #dialog-close {
   position: absolute;
   top: calc(12px + var(--safe-top));
@@ -319,6 +355,7 @@ html, body {
   #dialog.compact { grid-template-rows: 27% minmax(0, 1fr); }
   #dialog-portrait { align-items: flex-start; padding-top: calc(14px + var(--safe-top)); }
   #dialog-portrait img { height: auto; width: min(74vw, 46vh); }
+  #dialog-portrait img:not(.duo) { min-height: 100%; object-fit: cover; object-position: top; }
   #dialog-body { align-self: stretch; max-height: none; margin: 0 10px calc(12px + var(--safe-bottom)); gap: 14px; }
   #dialog-body .go { margin-top: auto; align-self: stretch; }
   .dit { font-size: 20px; }
@@ -341,7 +378,7 @@ html, body {
   .reponses.images { grid-template-columns: repeat(3, minmax(0, 116px)); }
   .reponses.images button { padding: 0 0 6px; font-size: 16px; }
   .reponses.images span { padding-top: 5px; }
-  .trouvaille { width: 42vh; }
+  .trouvaille { width: 39vh; }
 }
 
 /* ===== Fenêtres ===== */

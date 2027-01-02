@@ -13,7 +13,7 @@ G.MAPS.banquet = {
   largeur: 1672,
   hauteur: 941,
   taillePersonnages: 150,
-  musique: { son: 'trotto', style: 'banquet' }, // en attendant la musique du troubadour
+  musique: { son: 'banquet', style: 'banquet' },
   depart: [190, 560],
 
   marchable: [
@@ -39,7 +39,7 @@ G.MAPS.banquet = {
   ],
 
   sorties: [
-    { x: 10, y: 475, w: 60, h: 160, vers: 'haute_cour', arrivee: [500, 238], nom: 'Haute cour' },
+    { x: 10, y: 475, w: 60, h: 160, vers: 'haute_cour', arrivee: [500, 238], nom: 'Haute cour', fleche: [60, 545, 'gauche'] },
   ],
 
   pnj: [
@@ -47,7 +47,7 @@ G.MAPS.banquet = {
       id: 'tibo', nom: 'Tibo', role: 'Bouffon', sprite: 'bouffon',
       x: 420, y: 600,
       dialogues: [
-        { cle: 'tibo' },
+        { cle: 'tibo', quete: true }, // à ne pas confondre avec le troubadour
       ],
     },
     {

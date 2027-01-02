@@ -20,8 +20,11 @@ G.SONS = {
   luth: { nom: 'Luth', fichier: 'assets/sounds/luth.mp3' },
   psalterion: { nom: 'Psaltérion', fichier: 'assets/sounds/psalterion.mp3' },
   flute: { nom: 'Flûte', fichier: 'assets/sounds/flute.mp3' },
-  // il manque : la vielle à roue (Anselme), le rebec (Guilhem), le chant grégorien
+  chifonie: { nom: 'Vielle à roue (chifonie)', fichier: 'assets/sounds/chifonie.mp3' },
+  // il manque : le rebec (Guilhem)
   'la-rotta': { nom: 'La Rotta', fichier: 'assets/music/la-rotta.mp3' },
+  banquet: { nom: 'Banquet', fichier: 'assets/music/banquet.mp3' },
+  gregorien: { nom: 'Chant grégorien', fichier: 'assets/music/gregorien.mp3' }, // extrait de 85 s
   trotto: { nom: 'Trotto', fichier: 'assets/music/trotto.mp3' },
   'ambiance-cite': { nom: 'Ambiance de la cité', fichier: 'assets/music/ambiance-cite.mp3' }, // boucle de 90 s
 };

@@ -179,9 +179,12 @@ G.ui = {
     if (e.quiz) {
       if (e.son !== st.son) this.jouerSon(e.son);
       const img = e.choix.some((c) => c[3]);
-      return this.fill(p(e.quiz)
-        + `<div class="reponses ${img ? 'images' : ''}">` + e.choix.map(([texte, juste, , im], i) => !texte && !juste ? '' : // une mauvaise réponse vidée disparaît
-          `<button data-reponse="${i}">${im ? `<img src="${G.src('objets', im)}" alt="">` : ''}<span>${this.escape(texte)}</span></button>`).join('') + '</div>', true);
+      return this.fill((e.image ? `<img class="indice" src="${G.src('objets', e.image)}" alt="">` : '') + p(e.quiz)
+        + `<div class="reponses ${img ? 'images' : ''}">` + this.ordre(e).map((i) => {
+          const [texte, juste, , im] = e.choix[i];
+          return !texte && !juste ? '' : // une mauvaise réponse vidée disparaît
+            `<button data-reponse="${i}">${im ? `<img src="${G.src('objets', im)}" alt="">` : ''}<span>${this.escape(texte)}</span></button>`;
+        }).join('') + '</div>', true);
     }
     if (e.gain) {
       if (G.quests.a(e.gain)) return this.nextStep(); // déjà dans le carnet
@@ -192,17 +195,45 @@ G.ui = {
     if (e.donne) {
       return this.fill((e.image ? `<img class="trouvaille" src="${G.src('objets', e.image)}" alt="">` : '') + p('Tu reçois ' + e.donne + ' !') + this.bouton('Continuer', 'suivant'), !!e.image);
     }
-    if (e.fin) return this.fill(p(e.fin) + this.bouton('Continuer à explorer', 'suivant'));
+    if (e.fin) return this.fill(p(e.fin) + this.bilan() + this.bouton('Continuer à explorer', 'suivant'));
     if (e.paye) {
       G.state.or -= e.paye;
       this.toast(`Tu donnes ${e.paye} pièce${e.paye > 1 ? 's' : ''} d'or`);
     }
-    if (e.aller) st.apres = e;
+    if (e.aller || e.puis) st.apres = e;
     this.nextStep();
+  },
+
+  // L'ordre d'affichage des réponses : tiré au sort à chaque dialogue, et gardé
+  // si on se trompe. data-reponse garde le numéro d'origine, celui de l'atelier.
+  // Un choix qui peut arrêter le dialogue (donner une pièce…) n'est pas mélangé.
+  ordre(e) {
+    const ordres = this.dialogState.ordres || (this.dialogState.ordres = new Map());
+    if (!ordres.has(e)) {
+      const o = e.choix.map((_, i) => i);
+      if (!e.choix.some((c) => c[1] === 2)) {
+        for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+      }
+      ordres.set(e, o);
+    }
+    return ordres.get(e);
+  },
+
+  // « Tu as répondu juste du premier coup à 4 questions sur 5. »
+  bilan() {
+    const n = Object.values(G.state.notes || {}), bon = n.filter(Boolean).length;
+    if (!n.length) return '';
+    return `<p class="bilan">${bon === n.length ? `Tu as répondu juste du premier coup aux ${n.length} questions. Parfait !`
+      : bon ? `Tu as répondu juste du premier coup à ${bon} question${bon > 1 ? 's' : ''} sur ${n.length}.`
+        : 'Tu as trouvé toutes les réponses en réécoutant bien.'}</p>`;
   },
 
   answer(i) {
     const [, juste, reaction] = this.step.choix[i];
+    if (this.step.note) { // questions finales : on retient le premier essai
+      const notes = G.state.notes || (G.state.notes = {}), cle = this.dialogState.cle + '.' + this.dialogState.i;
+      if (!(cle in notes)) notes[cle] = juste === 1;
+    }
     const [texte, action] = juste === 1 ? ['Suivant', 'suivant'] : juste === 2 ? ['Terminer', 'quitter'] : ['Réessayer', 'encore'];
     this.fill(`<p class="dit">${this.escape(reaction)}</p>` + this.bouton(texte, action));
   },
@@ -219,6 +250,7 @@ G.ui = {
     G.quests.save();
     this.updateHud();
     G.world.afterDialog();
+    if (st.apres && st.apres.puis) return this.openScene(st.apres.puis);
     if (st.apres) {
       G.world.goTo({ vers: st.apres.aller, arrivee: st.apres.arrivee });
       setTimeout(() => this.toast(st.apres.message, 'quest'), 2000);
@@ -293,8 +325,8 @@ G.ui = {
         if (s.vers && L[id] && L[s.vers]) links.add([id, s.vers].sort().join('|'));
       }
     }
-    let svg = '<svg class="map-svg" viewBox="0 0 450 320">';
-    svg += '<rect x="2" y="2" width="446" height="316" rx="6" fill="rgba(120,80,30,.08)" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="2 4"/>';
+    let svg = '<svg class="map-svg" viewBox="0 0 450 385">';
+    svg += '<rect x="2" y="2" width="446" height="381" rx="6" fill="rgba(120,80,30,.08)" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="2 4"/>';
     for (const l of links) {
       const [a, b] = l.split('|');
       svg += `<line class="link" x1="${L[a][0]}" y1="${L[a][1]}" x2="${L[b][0]}" y2="${L[b][1]}"/>`;
@@ -334,7 +366,8 @@ G.ui = {
       <details class="setting credits">
         <summary>Crédits</summary>
         <p>Décors, personnages et idée originale : Côme.<br>
-        Musiques : « La Rotta » et « Trotto », danses italiennes du XIVe siècle (enregistrements fournis par Côme).<br>
+        Musiques : « La Rotta », danse italienne du XIVe siècle, et musique du banquet (enregistrements fournis par Côme).<br>
+        Chant grégorien : Ensemble Organum, direction Marcel Pérès (extrait).<br>
         Sons des instruments et ambiance de la cité : fournis par Côme.<br>
         Textes sur les instruments et l’abbaye : professeurs de musique et d’histoire.<br>
         Polices : Cinzel (Natanael Gama) et EB Garamond (Georg Duffner, Octavio Pardo), licence SIL Open Font License.<br>

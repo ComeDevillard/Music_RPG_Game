@@ -48,9 +48,9 @@ G.MAPS.rue = {
   ],
 
   sorties: [
-    { x: 770, y: 905, w: 126, h: 36, vers: 'devant_chateau', arrivee: [835, 300], nom: 'Sortir de la cité' },
-    { x: 60, y: 300, w: 45, h: 190, vers: 'marche', arrivee: [1490, 385], nom: 'Place du marché' },
-    { x: 815, y: 0, w: 170, h: 40, vers: 'entree_haute_cour', arrivee: [826, 865], nom: 'Entrée de la haute cour' },
+    { x: 770, y: 905, w: 126, h: 36, vers: 'devant_chateau', arrivee: [835, 300], nom: 'Sortir de la cité', fleche: [833, 885, 'bas'] },
+    { x: 60, y: 300, w: 45, h: 190, vers: 'marche', arrivee: [1490, 385], nom: 'Place du marché', fleche: [85, 395, 'gauche'] },
+    { x: 815, y: 0, w: 170, h: 40, vers: 'entree_haute_cour', arrivee: [826, 865], nom: 'Entrée de la haute cour', fleche: [900, 60, 'haut'] },
     { x: 530, y: 335, w: 80, h: 38, ferme: 'La porte est fermée à clé.', nom: 'Maison' },
   ],
 

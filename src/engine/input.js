@@ -9,6 +9,7 @@ window.G = window.G || {};
 G.input = {
   keys: new Set(),
   joy: { x: 0, y: 0, active: false },
+  tactile: false,   // écran tactile : le joystick est affiché
   onTap: null,      // fonction appelée quand on clique/touche le décor : (screenX, screenY)
   onHover: null,    // fonction appelée quand la souris bouge : (screenX, screenY)
   onKey: null,      // fonction appelée à chaque touche pressée : (code)
@@ -38,6 +39,7 @@ G.input = {
 
     // --- Joystick tactile ---
     const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    this.tactile = isTouch;
     const joyEl = document.getElementById('joystick');
     const knob = document.getElementById('joystick-knob');
     if (isTouch) joyEl.classList.remove('hidden');
