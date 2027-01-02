@@ -2,7 +2,7 @@
 
 | Élément | Auteur / source | Licence |
 | --- | --- | --- |
-| Décors (9 scènes, dont « Ton château », adapté du décor du banquet) et personnages (héros, 42 personnages et 11 duos de convives) | Images fournies par Côme | Utilisées avec l'accord de Côme |
+| Décors (9 scènes) et personnages (héros, 42 personnages et 11 duos de convives) | Images fournies par Côme | Utilisées avec l'accord de Côme |
 | Musique « La Rotta » (place du marché) | Danse italienne anonyme du XIVe siècle, enregistrement fourni par Côme | Œuvre du domaine public (vérifier les droits de l'enregistrement) |
 | Chant grégorien (église) | Ensemble Organum, direction Marcel Pérès, extrait de 85 s, fichier fourni par Côme | Enregistrement du commerce : droits à vérifier |
 | Musique du banquet | Fichier fourni par Côme | Source et droits à vérifier |
