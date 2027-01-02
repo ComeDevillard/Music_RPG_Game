@@ -60,7 +60,7 @@ G.MAPS.devant_chateau = {
 
   sorties: [
     { x: 785, y: 140, w: 100, h: 60, vers: 'rue', arrivee: [833, 885], nom: 'Entrer dans la cité', si: ['flag:bertrand2'], gardien: 'bertrand', fleche: [835, 205, 'haut'] },
-    { x: 700, y: 911, w: 275, h: 30, vers: 'salle_roi', arrivee: [1540, 560], si: ['objets:11'], fleche: [838, 890, 'bas'], ferme: 'Ta mission commence à peine : pas question de rentrer les mains vides !', nom: 'Vers ta cité' },
+    { x: 700, y: 911, w: 275, h: 30, vers: 'salle_roi', arrivee: [180, 620], si: ['objets:11'], fleche: [838, 890, 'bas'], ferme: 'Ta mission commence à peine : pas question de rentrer les mains vides !', nom: 'Vers ta cité' },
   ],
 
   pnj: [
