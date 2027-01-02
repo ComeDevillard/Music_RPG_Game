@@ -45,7 +45,7 @@ Les réponses des quiz sont mélangées à l'affichage : leur ordre dans `data/t
 
 ## L'atelier (mode édition)
 
-L'atelier (`atelier.html`) permet à Côme et aux professeurs de déplacer les personnages et de changer les textes, les images, les sons et les musiques. Rien dans le jeu n'y mène. Son programme (`atelier.json`) est chiffré : sans le code, la page ne contient rien d'utilisable. Le code n'est pas dans ce dépôt.
+L'atelier (`atelier.html`) permet à Côme et aux professeurs de déplacer les personnages et de changer les textes, les images, les sons et les musiques. « Début et fin » regroupe les dialogues du seigneur, et « Questions » toutes les questions, où l'on coche la bonne réponse. Rien dans le jeu n'y mène. Son programme (`atelier.json`) est chiffré : sans le code, la page ne contient rien d'utilisable. Le code n'est pas dans ce dépôt.
 
 Les changements restent d'abord dans le navigateur de la personne. « Enregistrer », puis « Publier dans le jeu », les met en ligne pour tous les joueurs, sans passer par GitHub. Si deux personnes publient, leurs changements sont réunis. Chaque publication est gardée : on peut remettre une version d'avant.
 
