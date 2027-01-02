@@ -34,7 +34,7 @@ function partie(r) {
     format: 1,
     persos: table(r.persos, /^\w+\.[\w-]+$/, fiche(PERSO), 'personnage'),
     textes: table(r.textes, /^[\w-]+(\.[\w-]+)+$/, texte(10000), 'texte'),
-    images: table(r.images, /^(perso|objet)-[a-z0-9]+$/, (v) => typeof v === 'string' && (/^assets\/perso\/[\w-]+\.(webp|png|jpeg)$/.test(v) || MEDIA.test(v)), 'image'),
+    images: table(r.images, /^(perso|objet|decor)-[a-z0-9]+$/, (v) => typeof v === 'string' && (/^assets\/perso\/[\w-]+\.(webp|png|jpeg)$/.test(v) || MEDIA.test(v)), 'image'),
     sons: table(r.sons, /^[a-z0-9-]+$/, fiche(SON), 'son'),
   };
 }

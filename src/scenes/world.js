@@ -65,7 +65,7 @@ G.world = {
     this.map = map;
     this.mapId = mapId;
     this.bg = G.backgrounds[mapId];
-    this.foreground = (map.premierPlan || []).map((p) => this.cutForeground(p));
+    this.cutForegrounds();
     const size = map.taillePersonnages;
     if (!this.player) this.player = new G.Player(x, y, size);
     this.player.x = x;
@@ -75,6 +75,13 @@ G.world = {
     this.player.path = null;
     this.player.target = null;
     this.refreshNpcs();
+    // Jamais dans un mur : le décor a pu changer depuis la dernière partie
+    const c = this.grid.cell, pres = (px, py) => this.grid.nearestOpen(Math.floor(px / c), Math.floor(py / c));
+    const libre = !this.isWalkableStatic(x, y) && (pres(x, y) || pres(...map.depart));
+    if (libre) {
+      x = this.player.x = (libre[0] + 0.5) * c;
+      y = this.player.y = (libre[1] + 0.5) * c;
+    }
     // Si on apparaît dans une sortie, on ne la déclenche pas tout de suite
     this.insideExit = map.sorties.find((s) => G.geo.inRect(x, y, s)) || null;
 
@@ -90,6 +97,8 @@ G.world = {
     G.quests.save();
     this.updateCamera(true);
   },
+
+  cutForegrounds() { this.foreground = (this.map.premierPlan || []).map((p) => this.cutForeground(p)); },
 
   // Découpe un morceau du décor pour le redessiner devant les personnages.
   // Il est trié avec eux grâce à "y" (= base), comme s'il en était un.
@@ -310,7 +319,7 @@ G.world = {
     const c = this.cam, L = window.innerWidth / c.scale, H = window.innerHeight / c.scale, px = 1 / c.scale;
     const t = Math.max(70, 40 * px); // assez grande pour le doigt sur un petit écran
     const ANGLES = { droite: 0, bas: Math.PI / 2, gauche: Math.PI, haut: -Math.PI / 2 };
-    return this.map.sorties.filter((s) => s.vers && s.fleche && (s.gardien || G.quests.check(s.si))).map((s) => {
+    return this.map.sorties.filter((s) => s.vers && s.fleche && (this.edition || s.gardien || G.quests.check(s.si))).map((s) => {
       const [fx, fy, sens] = s.fleche;
       if (this.edition) return { s, x: fx, y: fy, t, angle: ANGLES[sens] };
       const m = t * 0.75, tactile = G.input.tactile, bas = c.y + H - m;
