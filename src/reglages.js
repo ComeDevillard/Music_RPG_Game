@@ -98,9 +98,14 @@ G.reglages = {
 
   appliquer(r) {
     if (!this.origine) {
-      const pnj = {}, MUSIQUES = {};
+      const pnj = {}, MUSIQUES = {}, DECORS = {};
+      for (const id in G.MAPS) {
+        const m = G.MAPS[id];
+        m.fondOrigine = m.fond;
+        DECORS[id] = { marchable: m.marchable, bloque: m.bloque || [], premierPlan: m.premierPlan || [], sorties: m.sorties, depart: m.depart, taillePersonnages: m.taillePersonnages };
+      }
       for (const id in G.MAPS) { pnj[id] = G.MAPS[id].pnj; MUSIQUES[id] = G.MAPS[id].musique.son || ''; }
-      this.origine = JSON.stringify({ pnj, TEXTES: G.TEXTES, OBJETS: G.OBJETS, BUTS: G.BUTS, SONS: G.SONS, MUSIQUES });
+      this.origine = JSON.stringify({ pnj, TEXTES: G.TEXTES, OBJETS: G.OBJETS, BUTS: G.BUTS, SONS: G.SONS, MUSIQUES, DECORS });
       this.base = JSON.parse(this.origine);
       this.indispensables = this.trouverIndispensables();
     }
@@ -140,6 +145,10 @@ G.reglages = {
     }
 
     for (const chemin in r.textes || {}) {
+      if (chemin.startsWith('DECORS.')) {
+        try { this.poserDecor(d, chemin, r.textes[chemin]); } catch (e) { console.warn('Réglage ignoré, décor illisible :', chemin); }
+        continue;
+      }
       const choix = this.choixDe(d, chemin);
       if (choix) { // la bonne réponse change de place (2 = réponse qui arrête le dialogue)
         const j = +r.textes[chemin];
@@ -152,11 +161,16 @@ G.reglages = {
     }
 
     for (const id in d.pnj) { G.MAPS[id].pnj = d.pnj[id]; G.MAPS[id].musique.son = d.MUSIQUES[id]; }
+    for (const id in d.DECORS) {
+      const { image, ...decor } = d.DECORS[id];
+      Object.assign(G.MAPS[id], decor, { fond: this.adresseImage(image) || G.MAPS[id].fondOrigine });
+    }
     G.TEXTES = d.TEXTES;
     G.OBJETS = d.OBJETS;
     G.BUTS = d.BUTS;
     G.SONS = d.SONS;
     G.MUSIQUES = d.MUSIQUES;
+    G.DECORS = d.DECORS;
   },
 
   // "renaud.1.choix.0.2" -> [objet, clé] à lire ou à changer dans les données d
@@ -187,7 +201,59 @@ G.reglages = {
     return (e && e.choix) || null;
   },
 
+  // ----- Décors : tout est gardé en texte, comme le reste -----
+  //   DECORS.rue.fond          nom d'une image ajoutée
+  //   DECORS.rue.sol           [sols, obstacles, éléments devant les personnages]
+  //   DECORS.rue.passage.0     [x, y, largeur, hauteur, flèche x, flèche y, sens]
+  //   DECORS.rue.arrivee.marche  [x, y] où l'on arrive en venant du marché
+  //   DECORS.rue.depart        [x, y]
+  //   DECORS.rue.taille        hauteur des personnages
+  lireDecor(d, chemin) {
+    const [, scene, quoi, quel] = chemin.split('.'), m = d.DECORS[scene];
+    if (!m) return '';
+    if (quoi === 'fond') return m.image || '';
+    if (quoi === 'sol') return JSON.stringify([m.marchable, m.bloque, m.premierPlan]);
+    if (quoi === 'depart') return JSON.stringify(m.depart);
+    if (quoi === 'taille') return String(m.taillePersonnages);
+    if (quoi === 'passage') {
+      const s = m.sorties[quel];
+      return s ? JSON.stringify([s.x, s.y, s.w, s.h, ...(s.fleche || [])]) : '';
+    }
+    const s = quoi === 'arrivee' && d.DECORS[quel] && d.DECORS[quel].sorties.find((x) => x.vers === scene);
+    return s ? JSON.stringify(s.arrivee) : '';
+  },
+
+  poserDecor(d, chemin, v) {
+    const [, scene, quoi, quel] = chemin.split('.'), m = d.DECORS[scene];
+    const exiger = (ok) => { if (!ok) throw new Error(chemin); };
+    const nombres = (l) => Array.isArray(l) && l.every(Number.isFinite);
+    const forme = (f) => exiger(Array.isArray(f) && f.length > 2 && f.every((p) => nombres(p) && p.length === 2));
+    exiger(m);
+    if (quoi === 'fond') { m.image = v; return; }
+    const x = JSON.parse(v);
+    if (quoi === 'taille') {
+      exiger(x >= 30 && x <= 500);
+      m.taillePersonnages = x;
+    } else if (quoi === 'sol') {
+      const [sols, obstacles, devant] = x;
+      sols.forEach(forme);
+      obstacles.forEach(forme);
+      devant.forEach((p) => { forme(p.forme); exiger(Number.isFinite(p.base)); });
+      Object.assign(m, { marchable: sols, bloque: obstacles, premierPlan: devant });
+    } else if (quoi === 'passage') {
+      const s = m.sorties[quel];
+      exiger(s && nombres(x.slice(0, 6)) && x.length >= 4);
+      [s.x, s.y, s.w, s.h] = x;
+      if (x.length === 7 && ['haut', 'bas', 'gauche', 'droite'].includes(x[6])) s.fleche = x.slice(4);
+    } else {
+      exiger(nombres(x) && x.length === 2);
+      if (quoi === 'depart') m.depart = x;
+      else if (quoi === 'arrivee') d.DECORS[quel].sorties.forEach((s) => { if (s.vers === scene) s.arrivee = x; });
+    }
+  },
+
   lire(d, chemin) {
+    if (chemin.startsWith('DECORS.')) return this.lireDecor(d, chemin);
     const choix = this.choixDe(d, chemin);
     if (choix) return String(choix.findIndex((c) => c[1] === 1));
     const [o, k] = this.trouver(d, chemin);
@@ -229,12 +295,15 @@ G.reglages = {
   },
 };
 
-// Adresse d'une image : une image ajoutée dans le mode édition, ou un fichier du jeu
-G.src = (dossier, nom) => {
+// Adresse d'une image ajoutée dans le mode édition
+G.reglages.adresseImage = (nom) => {
   const perso = G.reglages.images[nom];
   return /^(data:image\/(webp|png|jpeg);base64,[\w+/=]+|assets\/[\w./-]+)$/.test(perso || '') || G.reglages.media.test(perso)
-    ? perso
-    : `assets/${dossier}/${encodeURIComponent(nom)}.${dossier === 'sprites' ? 'png' : 'webp'}`;
+    ? perso : '';
 };
+
+// La même, ou à défaut un fichier du jeu
+G.src = (dossier, nom) => G.reglages.adresseImage(nom)
+  || `assets/${dossier}/${encodeURIComponent(nom)}.${dossier === 'sprites' ? 'png' : 'webp'}`;
 
 G.reglages.appliquer(G.REGLAGES);

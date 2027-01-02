@@ -27,7 +27,7 @@ const { r, conflits } = ctx.G.reglages.fusionner(recu.depart || {}, recu, ctx.G.
 for (const c of conflits) console.warn('À vérifier, changé aussi par quelqu\'un d\'autre :', c);
 
 for (const nom in r.images) {
-  if (!/^(perso|objet)-[a-z0-9]+$/.test(nom)) throw new Error("Nom d'image inattendu : " + nom);
+  if (!/^(perso|objet|decor)-[a-z0-9]+$/.test(nom)) throw new Error("Nom d'image inattendu : " + nom);
   const m = r.images[nom].match(/^data:image\/(webp|png|jpeg);base64,([\w+/=]+)$/);
   if (!m) {
     if (!/^assets\/perso\/[\w.-]+$/.test(r.images[nom]) && !ctx.G.reglages.media.test(r.images[nom])) throw new Error('Image illisible : ' + nom);

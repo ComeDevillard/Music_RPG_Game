@@ -27,7 +27,9 @@ async function loadAssets(onProgress) {
   }
   jobs.push(loadImage('assets/objets/fleche.webp').then((img) => { G.sprites.fleche = img; tick(); }));
   for (const id in G.MAPS) {
-    jobs.push(loadImage(G.MAPS[id].fond).then((img) => { G.backgrounds[id] = img; tick(); }));
+    jobs.push(loadImage(G.MAPS[id].fond)
+      .then((img) => img || loadImage(G.MAPS[id].fondOrigine)) // décor ajouté introuvable
+      .then((img) => { G.backgrounds[id] = img; tick(); }));
   }
   await Promise.all(jobs);
 }
